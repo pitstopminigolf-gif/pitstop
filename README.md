@@ -1,1 +1,46 @@
 # pitstop
+
+Sitio de Pitstop Minigolf ([pitstopminigolf.com](https://pitstopminigolf.com)): un parque de minigolf en 3D donde la información está en letreros dentro del mundo.
+
+Hecho con Next.js 16 (App Router) y React Three Fiber. Se publica en Vercel con cada push a `main`.
+
+## Cómo funciona
+
+Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja desde el cielo, pasa por el taller de Pitstop y se queda detrás de tu bola en el hoyo 1. No hay pantalla de inicio ni marcador: el parque es el sitio.
+
+- **Tirar:** arrastra hacia atrás y suelta (mouse o dedo). Con teclado: flechas para apuntar y dar fuerza, Enter para tirar.
+- **Moverte por el parque:** toca cualquier bandera, letrero o el taller, o usa "Mapa".
+- **Leer la información:** cada green tiene un letrero (Salida, La pista, Precios, Eventos, Visítanos). Al embocar la bola o al tocar el letrero, la cámara vuela hacia él y se abre. En celular el contenido sale en una hoja abajo.
+- Todo el contenido también está en HTML oculto para buscadores y lectores de pantalla.
+
+## Correr en local
+
+Requiere Node 20 o más nuevo.
+
+```bash
+npm install
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # producción
+```
+
+## Dónde se edita cada cosa
+
+| Qué | Archivo |
+| --- | --- |
+| Textos, precios, horarios, WhatsApp | `content/sections.ts` (lo que está entre `[corchetes]` falta confirmarlo) |
+| Forma de cada green (bardas, llantas, agua, arena, turbos) | `lib/holes.ts` |
+| Ubicación de los greens, letreros y taller en el parque | `lib/world.ts` |
+| Física de la bola | `lib/physics.ts` |
+| Sonidos (sintetizados, sin archivos) | `lib/sound.ts` |
+| Texturas (pasto, pianos, concreto, letreros) | `lib/textures.ts` |
+| Escenario: cielo, luz, taller, árboles, conos | `components/park/Scene.tsx` |
+| Cada green en 3D | `components/park/Green.tsx` |
+| Letreros | `components/park/Board.tsx` |
+| Bola, mira, cámara y controles | `components/park/Player.tsx` |
+| Estado general y capa de interfaz | `components/park/Park.tsx` |
+
+## Vista previa estática
+
+```bash
+STATIC_EXPORT=1 npm run build   # genera out/ (no se sube al repo)
+```
