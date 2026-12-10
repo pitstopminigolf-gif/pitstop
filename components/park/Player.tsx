@@ -8,6 +8,7 @@ import { BALL_R, MAX_SHOT, segmentsOf, speed, step } from "@/lib/physics";
 import { BALL_Y, BOARD, S, TURF_TOP, boardPos, toWorld } from "@/lib/world";
 import { COLORS } from "@/lib/textures";
 import { sfx } from "@/lib/sound";
+import { COMPACT_MAX, NAV_H, NAV_H_COMPACT, PANEL_GAP, PANEL_W, SHEET_H } from "@/lib/viewport";
 import type { SimState } from "./sim";
 
 const DOTS = 12;
@@ -45,6 +46,7 @@ export default function Player({
     look: new THREE.Vector3(-14, 0, -4),
     angle: 0,
     acc: 0,
+    off: { x: 0, y: 0 }, // desplazamiento del encuadre (px) para dejar el letrero junto al panel
     drag: null as null | { sx: number; sy: number; start: THREE.Vector3; moved: boolean },
     sunkSent: false,
   });
@@ -110,7 +112,8 @@ export default function Player({
     };
     const key = (e: KeyboardEvent) => {
       if (!ready()) return;
-      if ((e.target as HTMLElement)?.closest?.("input, textarea, [role=dialog]")) return;
+      // Enter o espacio sobre un link o botón de la interfaz no tiran la bola
+      if ((e.target as HTMLElement)?.closest?.("a, button, input, textarea, select, [role=dialog]")) return;
       const s = sim.current!;
       let used = true;
       if (e.key === "ArrowLeft") s.aimAngle -= e.shiftKey ? 0.02 : 0.07;
@@ -249,21 +252,30 @@ export default function Player({
     }
 
     // ---------- cámara ----------
-    const aspect = size.width / size.height;
-    const narrow = aspect < 0.8;
+    const narrow = size.width / size.height < 0.8;
     const fov = (camera as THREE.PerspectiveCamera).fov;
     const tanH = Math.tan(THREE.MathUtils.degToRad(fov / 2));
     if (!R.drag) R.angle = lerpAngle(R.angle, s.aimAngle, 1 - Math.exp(-dt * 4));
 
     let pos: THREE.Vector3;
     let look: THREE.Vector3;
+    const W = size.width;
+    const H = size.height;
+    const off = { x: 0, y: 0 };
     if (s.mode === "read") {
+      // el letrero se encuadra en la parte del parque que no tapan la barra y el panel
+      const compact = W < COMPACT_MAX;
+      const top = compact ? NAV_H_COMPACT : NAV_H;
+      const right = compact ? W : W - PANEL_W - PANEL_GAP * 2;
+      const bottom = compact ? H * (1 - SHEET_H) : H;
+      const rw = Math.max(80, right), rh = Math.max(80, bottom - top);
+      // tope de 20 m: las filas de letreros están a 24 m y más lejos otro letrero taparía la vista
+      const dist = Math.min(20, Math.max((BOARD.w * H) / (2 * tanH * 0.86 * rw), (BOARD.h * H) / (2 * tanH * 0.8 * rh)));
+      off.x = W / 2 - rw / 2;
+      off.y = H / 2 - (top + bottom) / 2;
       const bp = boardPos(s.read);
-      const dist = Math.max((BOARD.w * 0.62) / (tanH * aspect), (BOARD.h * 0.66) / tanH);
-      // en celular la hoja tapa la parte de abajo: se sube el letrero en el encuadre
-      const drop = narrow ? BOARD.h * 0.9 : 0;
-      pos = new THREE.Vector3(bp.x, BOARD.y + 0.4 - drop, bp.z + dist);
-      look = new THREE.Vector3(bp.x, BOARD.y - drop, bp.z);
+      pos = new THREE.Vector3(bp.x, BOARD.y + 0.4, bp.z + dist);
+      look = new THREE.Vector3(bp.x, BOARD.y, bp.z);
     } else {
       // detrás de la bola, mirando hacia donde se va a tirar
       const dist = narrow ? 10 : 7;
@@ -288,8 +300,13 @@ export default function Player({
       R.pos.lerp(pos, f);
       R.look.lerp(look, f);
     }
+    R.off.x += (off.x - R.off.x) * Math.min(1, dt * 3);
+    R.off.y += (off.y - R.off.y) * Math.min(1, dt * 3);
     camera.position.copy(R.pos);
     camera.lookAt(R.look);
+    const cam = camera as THREE.PerspectiveCamera;
+    if (Math.abs(R.off.x) > 0.5 || Math.abs(R.off.y) > 0.5) cam.setViewOffset(W, H, R.off.x, R.off.y, W, H);
+    else if (cam.view?.enabled) cam.clearViewOffset();
   });
 
   return (

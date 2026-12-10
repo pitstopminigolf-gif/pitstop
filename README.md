@@ -9,9 +9,8 @@ Hecho con Next.js 16 (App Router) y React Three Fiber. Se publica en Vercel con 
 Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja desde el cielo, pasa por el taller de Pitstop y se queda detrás de tu bola en el hoyo 1. No hay pantalla de inicio ni marcador: el parque es el sitio.
 
 - **Tirar:** arrastra hacia atrás y suelta (mouse o dedo). Con teclado: flechas para apuntar y dar fuerza, Enter para tirar.
-- **Moverte por el parque:** toca cualquier bandera, letrero o el taller, o usa "Mapa".
-- **Leer la información:** cada green tiene un letrero (Salida, La pista, Precios, Eventos, Visítanos). Al embocar la bola o al tocar el letrero, la cámara vuela hacia él y se abre. En celular el contenido sale en una hoja abajo.
-- Todo el contenido también está en HTML oculto para buscadores y lectores de pantalla.
+- **Secciones:** cada green tiene un letrero y una página real: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`. Se llega con la barra de arriba, tocando un letrero o una bandera, o embocando la bola. La cámara vuela al letrero y el contenido sale en un panel a la derecha (en celular, una hoja abajo). Esc o "cerrar" regresa a `/` y a la bola.
+- El parque vive en el layout raíz, así que no se reinicia al cambiar de página. El contenido de cada sección se renderiza en servidor, con su propio title y description.
 
 ## Correr en local
 
@@ -27,7 +26,11 @@ npm run build && npm start   # producción
 
 | Qué | Archivo |
 | --- | --- |
-| Textos, precios, horarios, WhatsApp | `content/sections.ts` (lo que está entre `[corchetes]` falta confirmarlo) |
+| Textos, precios, horarios, WhatsApp, dirección, mapa, fotos, títulos SEO | `content/sections.ts` (lo que está entre `[corchetes]` falta confirmarlo) |
+| Páginas de cada sección | `app/(secciones)/*/page.tsx` |
+| Barra de navegación | `components/site/NavBar.tsx` |
+| Panel / hoja de sección | `components/site/Panel.tsx` |
+| Estado del juego y conexión ruta ↔ cámara | `components/site/SiteShell.tsx` |
 | Forma de cada green (bardas, llantas, agua, arena, turbos) | `lib/holes.ts` |
 | Ubicación de los greens, letreros y taller en el parque | `lib/world.ts` |
 | Física de la bola | `lib/physics.ts` |
@@ -37,7 +40,8 @@ npm run build && npm start   # producción
 | Cada green en 3D | `components/park/Green.tsx` |
 | Letreros | `components/park/Board.tsx` |
 | Bola, mira, cámara y controles | `components/park/Player.tsx` |
-| Estado general y capa de interfaz | `components/park/Park.tsx` |
+| Lienzo 3D (greens, letreros, escenario) | `components/park/Park.tsx` |
+| Medidas de barra y panel (deben coincidir con el CSS) | `lib/viewport.ts` |
 
 ## Vista previa estática
 

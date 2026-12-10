@@ -15,6 +15,20 @@ export const COLORS = {
 
 const cache = new Map<string, THREE.Texture>();
 
+// anisotropía: se ajusta al máximo del renderer en cuanto existe (ver configureTextures)
+let maxAnisotropy = 8;
+
+/** Se llama con el renderer: sube la anisotropía de todas las texturas al máximo que soporta. */
+export function configureTextures(gl: THREE.WebGLRenderer) {
+  const max = gl.capabilities.getMaxAnisotropy();
+  if (max === maxAnisotropy) return;
+  maxAnisotropy = max;
+  cache.forEach((t) => {
+    t.anisotropy = max;
+    t.needsUpdate = true;
+  });
+}
+
 function make(key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, repeat = true) {
   const hit = cache.get(key);
   if (hit) return hit;
@@ -25,7 +39,11 @@ function make(key: string, w: number, h: number, draw: (c: CanvasRenderingContex
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 8;
+  // mipmaps + filtro trilineal: sin moiré en franjas finas vistas de lejos
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.anisotropy = maxAnisotropy;
   cache.set(key, t);
   return t;
 }
@@ -42,13 +60,18 @@ export const turfTexture = () => {
   return t;
 };
 
-/** Piano de pista rojo y blanco; un ciclo = 0.64 m. */
+/** Piano de pista rojo y blanco; un ciclo = 0.64 m. La transición se suaviza unos píxeles contra el moiré. */
 export const kerbTexture = () =>
-  make("kerb", 64, 8, (c) => {
-    c.fillStyle = COLORS.kerbWhite;
-    c.fillRect(0, 0, 64, 8);
-    c.fillStyle = COLORS.kerbRed;
-    c.fillRect(0, 0, 32, 8);
+  make("kerb", 128, 8, (c) => {
+    const g = c.createLinearGradient(0, 0, 128, 0);
+    const soft = 3 / 128; // ancho de la transición
+    g.addColorStop(0, COLORS.kerbRed);
+    g.addColorStop(0.5 - soft, COLORS.kerbRed);
+    g.addColorStop(0.5 + soft, COLORS.kerbWhite);
+    g.addColorStop(1 - soft, COLORS.kerbWhite);
+    g.addColorStop(1, COLORS.kerbRed);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 8);
   });
 
 export const checkerTexture = () =>

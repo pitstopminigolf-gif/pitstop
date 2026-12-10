@@ -4,5 +4,7 @@ const nextConfig = {
   output: process.env.STATIC_EXPORT ? "export" : undefined,
   // en la vista previa estática las rutas de recursos son relativas
   assetPrefix: process.env.STATIC_EXPORT ? "." : undefined,
+  // la exportación estática no tiene optimizador de imágenes
+  images: { unoptimized: !!process.env.STATIC_EXPORT },
 };
 export default nextConfig;

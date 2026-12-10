@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { Html } from "@react-three/drei";
+import { useMemo } from "react";
 import * as THREE from "three";
 import type { Section } from "@/content/sections";
 import { BOARD, boardPos } from "@/lib/world";
 import { COLORS, signTexture } from "@/lib/textures";
-
-export type BoardAction = { label: string; onClick: () => void };
 
 const FONT = '"Anybody Variable", system-ui, sans-serif';
 
@@ -46,38 +43,23 @@ function faceTexture(section: Section, fontsReady: boolean) {
     }
     c.fillText(line, 56, y);
     c.font = `600 40px ${FONT}`;
-    c.fillText("Toca el letrero para leerlo", 56, h - 44);
+    c.fillText("Toca el letrero para abrir", 56, h - 44);
   });
 }
 
 export default function Board({
   idx,
   section,
-  open,
-  compact,
   fontsReady,
-  primary,
-  secondary,
   onOpen,
 }: {
   idx: number;
   section: Section;
-  open: boolean;
-  compact: boolean;
   fontsReady: boolean;
-  primary: BoardAction;
-  secondary: BoardAction;
   onOpen: () => void;
 }) {
   const p = boardPos(idx);
   const tex = useMemo(() => faceTexture(section, fontsReady), [section, fontsReady]);
-  const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (open && !compact) {
-      const t = window.setTimeout(() => btn.current?.focus({ preventScroll: true }), 900);
-      return () => window.clearTimeout(t);
-    }
-  }, [open, compact]);
 
   const postX = BOARD.w / 2 - 0.6;
   return (
@@ -104,64 +86,6 @@ export default function Board({
         <planeGeometry args={[BOARD.w, BOARD.h]} />
         <meshStandardMaterial map={tex} roughness={0.7} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.18} side={THREE.FrontSide} />
       </mesh>
-
-      {open && !compact && (
-        <Html transform distanceFactor={5} position={[0, BOARD.y, 0.01]} zIndexRange={[20, 10]}>
-          <SignContent section={section} primary={primary} secondary={secondary} focusRef={btn} />
-        </Html>
-      )}
     </group>
-  );
-}
-
-export function SignContent({
-  section,
-  primary,
-  secondary,
-  focusRef,
-  className = "sign",
-}: {
-  section: Section;
-  primary: BoardAction;
-  secondary: BoardAction;
-  focusRef?: React.Ref<HTMLButtonElement>;
-  className?: string;
-}) {
-  return (
-          <article className={className} aria-labelledby={`sign-${section.id}`}>
-            <header className="sign-head">
-              <span className="sign-num">{section.hole}</span>
-              <span className="sign-name">{section.name}</span>
-            </header>
-            <div className="sign-body">
-              <h2 id={`sign-${section.id}`}>{section.title}</h2>
-              {section.body.map((t, i) => (
-                <p key={i}>{t}</p>
-              ))}
-              {section.facts && (
-                <dl className="sign-facts">
-                  {section.facts.map((f) => (
-                    <div key={f.label}>
-                      <dt>{f.label}</dt>
-                      <dd>{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-            <footer className="sign-actions">
-              <button ref={focusRef} className="btn btn-ink" onClick={primary.onClick}>
-                {primary.label}
-              </button>
-              <button className="btn btn-line" onClick={secondary.onClick}>
-                {secondary.label}
-              </button>
-              {section.cta && (
-                <a className="btn btn-red" href={section.cta.href} target="_blank" rel="noreferrer">
-                  {section.cta.label}
-                </a>
-              )}
-            </footer>
-          </article>
   );
 }

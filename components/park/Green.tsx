@@ -10,6 +10,11 @@ import { COLORS, checkerTexture, chevronTexture, kerbTexture, sandTexture, turfT
 import type { SimState } from "./sim";
 
 const KERB_H = 0.34;
+// los bloques quedan unos milímetros abajo de la tapa de las bardas para que sus caras no coincidan
+const BLOCK_TOP = KERB_H - 0.008;
+// remate en cada vértice: un poco más ancho y alto que la barda, tapa la unión entre bardas
+const POST_W = KERB_W * S * 1.3;
+const POST_H = KERB_H + 0.06;
 
 function shapeOf(pts: Vec[]) {
   const s = new THREE.Shape();
@@ -27,7 +32,7 @@ function slab(pts: Vec[], depth: number) {
 
 function Kerb({ a, b }: { a: Vec; b: Vec }) {
   const ax = a.x * S, az = a.y * S, bx = b.x * S, bz = b.y * S;
-  const len = Math.hypot(bx - ax, bz - az) + KERB_W * S;
+  const len = Math.hypot(bx - ax, bz - az); // exacto: las esquinas las tapa el remate
   const tex = useMemo(() => {
     const t = kerbTexture().clone();
     t.needsUpdate = true;
@@ -45,6 +50,20 @@ function Kerb({ a, b }: { a: Vec; b: Vec }) {
       <meshStandardMaterial map={tex} roughness={0.55} />
     </mesh>
   );
+}
+
+/** Remates de las esquinas: uno por vértice, sin repetir los que comparten dos bardas. */
+function Posts({ segs }: { segs: [Vec, Vec][] }) {
+  const pts = useMemo(() => {
+    const seen = new Map<string, Vec>();
+    for (const [a, b] of segs) for (const p of [a, b]) seen.set(`${p.x},${p.y}`, p);
+    return [...seen.values()];
+  }, [segs]);
+  const geo = useMemo(() => new THREE.BoxGeometry(POST_W, POST_H, POST_W), []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: COLORS.kerbWhite, roughness: 0.55 }), []);
+  return pts.map((p) => (
+    <mesh key={`${p.x},${p.y}`} geometry={geo} material={mat} position={[p.x * S, POST_H / 2, p.y * S]} castShadow receiveShadow />
+  ));
 }
 
 function Patch({ r, y, children }: { r: Rect; y: number; children: React.ReactNode }) {
@@ -141,13 +160,14 @@ export default function Green({
 
       {/* obstáculos */}
       {blocks.map((g, i) => (
-        <mesh key={`k${i}`} geometry={g} position={[0, KERB_H, 0]} castShadow receiveShadow>
+        <mesh key={`k${i}`} geometry={g} position={[0, BLOCK_TOP, 0]} castShadow receiveShadow>
           <meshStandardMaterial color={COLORS.turfDark} roughness={1} />
         </mesh>
       ))}
       {segs.map(([a, b], i) => (
         <Kerb key={i} a={a} b={b} />
       ))}
+      <Posts segs={segs} />
 
       {/* llantas */}
       {(hole.bumpers ?? []).map((b, i) => (

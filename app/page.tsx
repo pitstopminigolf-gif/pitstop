@@ -1,13 +1,10 @@
-"use client";
+import { BRAND } from "@/content/sections";
 
-import dynamic from "next/dynamic";
-
-// El parque es 100 % WebGL: se carga solo en el navegador.
-const Park = dynamic(() => import("@/components/park/Park"), {
-  ssr: false,
-  loading: () => <div className="loading">Abriendo el parque…</div>,
-});
-
+// "/" es solo el parque (vive en el layout raíz). El titular queda para buscadores y lectores de pantalla.
 export default function Home() {
-  return <Park />;
+  return (
+    <h1 className="sr-only">
+      {BRAND.name} {BRAND.tagline} en {BRAND.city}
+    </h1>
+  );
 }

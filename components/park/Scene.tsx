@@ -32,8 +32,10 @@ export function Environment() {
         shadow-camera-top={40}
         shadow-camera-bottom={-40}
         shadow-camera-far={140}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
+        // un texel de sombra mide ~5 cm (100 m / 2048): normalBias de ese orden quita el acné
+        // y un bias de profundidad chico evita que las sombras se despeguen
+        shadow-bias={-0.0001}
+        shadow-normalBias={0.05}
       />
       {/* pasto alrededor del parque */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
