@@ -8,7 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HOLES } from "@/lib/holes";
 import { SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
-import { COMPACT_MAX } from "@/lib/viewport";
+import { SHEET_QUERY, wakePark } from "@/lib/viewport";
 import { usePark } from "./SiteShell";
 
 const CLOSE_DRAG = 110; // px hacia abajo para cerrar la hoja
@@ -32,6 +32,19 @@ export default function Panel({ children }: { children: React.ReactNode }) {
     else heading.current?.focus({ preventScroll: true });
   }, [pathname]);
 
+  // si el panel cambia de tamaño (la hoja se ajusta al contenido), la cámara vuelve a encuadrar el letrero
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const ro = new ResizeObserver(wakePark);
+    ro.observe(el);
+    el.addEventListener("animationend", wakePark);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("animationend", wakePark);
+    };
+  }, []);
+
   // celular: deslizar la hoja hacia abajo la cierra
   useEffect(() => {
     const el = panel.current;
@@ -41,7 +54,7 @@ export default function Panel({ children }: { children: React.ReactNode }) {
     let dy = 0;
     let dragging = false;
     const start = (e: TouchEvent) => {
-      if (window.innerWidth >= COMPACT_MAX) return;
+      if (!window.matchMedia(SHEET_QUERY).matches) return;
       const fromHandle = (e.target as HTMLElement).closest(".panel-head, .panel-grip");
       dragging = !!fromHandle || sc.scrollTop <= 0;
       y0 = e.touches[0].clientY;

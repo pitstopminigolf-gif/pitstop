@@ -9,7 +9,7 @@ export async function saveLead(lead: Lead): Promise<void> {
 
   // TODO: guardar en base de datos (insertar `record` en la tabla de leads).
 
-  // TODO: enviar correo con Resend al equipo de Pitstop con los datos del lead
+  // TODO: enviar correo con Resend al equipo de Pit Stop con los datos del lead
   //       (y, si dejó correo en una reserva, un acuse al cliente).
 
   // Por ahora solo queda en los logs de Vercel (Logs → filtrar por "[lead]").

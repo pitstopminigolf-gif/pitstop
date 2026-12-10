@@ -4,8 +4,8 @@
 export type Fact = { label: string; value: string };
 
 export const BRAND = {
-  name: "Pitstop",
-  tagline: "Minigolf",
+  name: "Pit Stop",
+  tagline: "Mini Golf",
   url: "https://pitstopminigolf.com",
   city: "[Ciudad]",
   whatsapp: "https://wa.me/520000000000", // [WhatsApp de reservas]
@@ -15,7 +15,7 @@ export const BRAND = {
   mapsEmbedUrl: "",
 };
 
-/** Abre Google Maps con la ruta hacia Pitstop. */
+/** Abre Google Maps con la ruta hacia Pit Stop. */
 export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
   `${BRAND.name} ${BRAND.tagline}, ${BRAND.address}`,
 )}`;
@@ -42,7 +42,7 @@ export const SECTIONS: Section[] = [
     navLabel: "Nosotros",
     title: "Haz una parada y juega.",
     metaTitle: "Nosotros: minigolf para todas las edades",
-    metaDescription: `Pitstop es un minigolf en ${BRAND.city} para jugar con amigos, pareja o familia: un campo con curvas, rampas y turbos. No necesitas saber jugar.`,
+    metaDescription: `Pit Stop es un minigolf en ${BRAND.city} para jugar con amigos, pareja o familia: un campo con curvas, rampas y turbos. No necesitas saber jugar.`,
   },
   {
     id: "precios",
@@ -52,7 +52,7 @@ export const SECTIONS: Section[] = [
     navLabel: "Precios y promos",
     title: "Lo que cuesta una vuelta.",
     metaTitle: "Precios y promociones",
-    metaDescription: `Precios de Pitstop Minigolf en ${BRAND.city}: entrada general, niños, revancha y grupos. Putter y bola incluidos. Conoce las promos vigentes.`,
+    metaDescription: `Precios de Pit Stop Mini Golf en ${BRAND.city}: entrada general, niños, revancha y grupos. Putter y bola incluidos. Conoce las promos vigentes.`,
   },
   {
     id: "eventos",
@@ -62,7 +62,7 @@ export const SECTIONS: Section[] = [
     navLabel: "Eventos",
     title: "Cumpleaños, empresas y torneos.",
     metaTitle: "Eventos: cumpleaños, empresas y torneos",
-    metaDescription: `Celebra tu cumpleaños, una salida de equipo o un torneo en Pitstop Minigolf, ${BRAND.city}. Apartamos el campo y llevamos el marcador. Cotiza por WhatsApp.`,
+    metaDescription: `Celebra tu cumpleaños, una salida de equipo o un torneo en Pit Stop Mini Golf, ${BRAND.city}. Apartamos el campo y llevamos el marcador. Cotiza por WhatsApp.`,
   },
   {
     id: "galeria",
@@ -72,7 +72,7 @@ export const SECTIONS: Section[] = [
     navLabel: "Galería",
     title: "Así se ve una vuelta.",
     metaTitle: "Galería de fotos",
-    metaDescription: `Fotos de Pitstop Minigolf en ${BRAND.city}: el campo, los hoyos, cumpleaños y torneos.`,
+    metaDescription: `Fotos de Pit Stop Mini Golf en ${BRAND.city}: el campo, los hoyos, cumpleaños y torneos.`,
   },
   {
     id: "como-llegar",
@@ -82,7 +82,7 @@ export const SECTIONS: Section[] = [
     navLabel: "Cómo llegar",
     title: "El último hoyo: la entrada.",
     metaTitle: "Cómo llegar, dirección y horarios",
-    metaDescription: `Dirección, horarios y mapa de Pitstop Minigolf en ${BRAND.city}. Ven sin reservar o aparta tu horario por WhatsApp.`,
+    metaDescription: `Dirección, horarios y mapa de Pit Stop Mini Golf en ${BRAND.city}. Ven sin reservar o aparta tu horario por WhatsApp.`,
   },
 ];
 
@@ -109,7 +109,7 @@ export const PAGES: Page[] = [
     name: "Reservar",
     title: "Aparta tu vuelta.",
     metaTitle: "Reservar: aparta tu horario",
-    metaDescription: `Reserva tu visita a Pitstop Minigolf en ${BRAND.city}: juego libre, cumpleaños, empresas o torneos. Elige fecha, hora y personas y te confirmamos por WhatsApp.`,
+    metaDescription: `Reserva tu visita a Pit Stop Mini Golf en ${BRAND.city}: juego libre, cumpleaños, empresas o torneos. Elige fecha, hora y personas y te confirmamos por WhatsApp.`,
   },
   {
     id: "aviso-de-privacidad",
@@ -117,7 +117,7 @@ export const PAGES: Page[] = [
     name: "Privacidad",
     title: "Aviso de privacidad integral",
     metaTitle: "Aviso de privacidad",
-    metaDescription: `Aviso de privacidad de Pitstop Minigolf: qué datos personales recabamos, para qué los usamos y cómo ejercer tus derechos ARCO.`,
+    metaDescription: `Aviso de privacidad de Pit Stop Mini Golf: qué datos personales recabamos, para qué los usamos y cómo ejercer tus derechos ARCO.`,
   },
 ];
 
@@ -130,7 +130,7 @@ export const isPanelPath = (path: string) => sectionIndexOf(path) >= 0 || !!page
 
 export const NOSOTROS = {
   body: [
-    "Pitstop es un minigolf para frenar el día un rato: llegas, tomas tu putter y recorres el campo con tus amigos, tu pareja o tu familia.",
+    "Pit Stop es un minigolf para frenar el día un rato: llegas, tomas tu putter y recorres el campo con tus amigos, tu pareja o tu familia.",
     "No necesitas saber jugar. Si ya embocaste un hoyo en este sitio, ya sabes lo suficiente.",
   ],
   facts: [

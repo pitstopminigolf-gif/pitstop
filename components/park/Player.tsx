@@ -6,9 +6,9 @@ import * as THREE from "three";
 import { HOLES } from "@/lib/holes";
 import { BALL_R, MAX_SHOT, segmentsOf, speed, step } from "@/lib/physics";
 import { BALL_Y, BOARD, S, TURF_TOP, boardPos, toWorld } from "@/lib/world";
-import { COLORS } from "@/lib/textures";
+import { PARK } from "@/lib/brand-tokens";
 import { sfx } from "@/lib/sound";
-import { COMPACT_MAX, NAV_H, NAV_H_COMPACT, PANEL_GAP, PANEL_W, SHEET_H } from "@/lib/viewport";
+import { freeArea } from "@/lib/viewport";
 import type { SimState } from "./sim";
 
 const DOTS = 12;
@@ -19,7 +19,9 @@ const lerpAngle = (a: number, b: number, k: number) => {
   while (d < -Math.PI) d += Math.PI * 2;
   return a + d * k;
 };
-const powerColor = (p: number) => (p < 0.45 ? "#7ce38b" : p < 0.8 ? COLORS.pit : COLORS.kerbRed);
+// la fuerza va de crema (suave) a rojo (a tope)
+const POWER_LOW = new THREE.Color(PARK.powerLow);
+const POWER_HIGH = new THREE.Color(PARK.powerHigh);
 
 export default function Player({
   sim,
@@ -90,17 +92,21 @@ export default function Player({
     const move = (e: PointerEvent) => {
       const d = rig.current.drag;
       if (!d) return;
-      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8) return;
+      const px = Math.hypot(e.clientX - d.sx, e.clientY - d.sy);
+      if (!d.moved && px < 8) return;
       d.moved = true;
       el.setPointerCapture?.(e.pointerId);
+      // la fuerza se mide en pantalla: el mismo gesto da la misma fuerza en un celular y en un monitor
+      const full = Math.max(160, Math.min(window.innerWidth, window.innerHeight) * 0.42);
+      const cancel = Math.max(22, full * 0.12); // regresar el dedo cerca del inicio cancela el tiro
+      const s = sim.current!;
+      s.aimPower = Math.min(1, Math.max(0, px - cancel) / (full - cancel));
+      s.aiming = px > cancel;
       const p = ground(e.clientX, e.clientY);
       if (!p) return;
       const dx = d.start.x - p.x;
       const dz = d.start.z - p.z;
-      const s = sim.current!;
-      s.aimPower = Math.min(1, Math.hypot(dx, dz) / 4.5);
-      if (s.aimPower > 0.02) s.aimAngle = Math.atan2(dz, dx);
-      s.aiming = s.aimPower > 0.04;
+      if (s.aiming && Math.hypot(dx, dz) > 0.05) s.aimAngle = Math.atan2(dz, dx);
     };
     const up = () => {
       const d = rig.current.drag;
@@ -241,7 +247,7 @@ export default function Player({
         ring.current.position.set(w.x, TURF_TOP + 0.01, w.z);
         ring.current.geometry.dispose();
         ring.current.geometry = new THREE.RingGeometry(0.42, 0.56, 40, 1, Math.PI * 0.75, Math.PI * 1.5 * Math.max(0.02, s.aimPower));
-        (ring.current.material as THREE.MeshBasicMaterial).color.set(powerColor(s.aimPower));
+        (ring.current.material as THREE.MeshBasicMaterial).color.lerpColors(POWER_LOW, POWER_HIGH, s.aimPower);
       }
     }
     if (pulse.current) {
@@ -263,11 +269,8 @@ export default function Player({
     const H = size.height;
     const off = { x: 0, y: 0 };
     if (s.mode === "read") {
-      // el letrero se encuadra en la parte del parque que no tapan la barra y el panel
-      const compact = W < COMPACT_MAX;
-      const top = compact ? NAV_H_COMPACT : NAV_H;
-      const right = compact ? W : W - PANEL_W - PANEL_GAP * 2;
-      const bottom = compact ? H * (1 - SHEET_H) : H;
+      // el letrero se encuadra en la parte del parque que no tapan la barra y el panel (o la hoja)
+      const { top, right, bottom } = freeArea(W, H);
       const rw = Math.max(80, right), rh = Math.max(80, bottom - top);
       // tope de 20 m: las filas de letreros están a 24 m y más lejos otro letrero taparía la vista
       const dist = Math.min(20, Math.max((BOARD.w * H) / (2 * tanH * 0.86 * rw), (BOARD.h * H) / (2 * tanH * 0.8 * rh)));
@@ -302,6 +305,14 @@ export default function Player({
     }
     R.off.x += (off.x - R.off.x) * Math.min(1, dt * 3);
     R.off.y += (off.y - R.off.y) * Math.min(1, dt * 3);
+    // ¿falta mover la cámara? mientras sí, se sigue dibujando (frameloop "demand")
+    s.settling =
+      s.mode === "intro" ||
+      R.pos.distanceToSquared(pos) > 1e-4 || // 1 cm
+      R.look.distanceToSquared(look) > 1e-4 ||
+      Math.abs(R.off.x - off.x) > 0.5 ||
+      Math.abs(R.off.y - off.y) > 0.5 ||
+      (!R.drag && Math.abs(lerpAngle(R.angle, s.aimAngle, 1) - R.angle) > 1e-3);
     camera.position.copy(R.pos);
     camera.lookAt(R.look);
     const cam = camera as THREE.PerspectiveCamera;
@@ -313,23 +324,23 @@ export default function Player({
     <>
       <mesh ref={ball} castShadow>
         <sphereGeometry args={[BALL_R * S, 24, 16]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.35} />
+        <meshStandardMaterial color={PARK.ball} roughness={0.35} />
       </mesh>
       <group ref={dots}>
         {Array.from({ length: DOTS }, (_, i) => (
           <mesh key={i}>
             <sphereGeometry args={[0.045, 8, 6]} />
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.9 - (i / DOTS) * 0.6} />
+            <meshBasicMaterial color={PARK.aim} transparent opacity={0.9 - (i / DOTS) * 0.6} />
           </mesh>
         ))}
       </group>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.42, 0.56, 40]} />
-        <meshBasicMaterial color={COLORS.pit} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={PARK.aim} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={pulse} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.3, 0.36, 40]} />
-        <meshBasicMaterial color={COLORS.pit} transparent opacity={0.8} />
+        <meshBasicMaterial color={PARK.aim} transparent opacity={0.8} />
       </mesh>
     </>
   );

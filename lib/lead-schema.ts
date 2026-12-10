@@ -118,9 +118,9 @@ export function formatDate(iso: string): string {
 /** Mensaje prellenado de WhatsApp con los datos del lead. */
 export function whatsappText(lead: Pick<Lead, "tipo" | "nombre" | "visita" | "fecha" | "hora" | "personas">): string {
   const hola = `Hola, soy ${lead.nombre}.`;
-  if (lead.tipo !== "reserva") return `${hola} Quiero información sobre Pitstop Minigolf.`;
+  if (lead.tipo !== "reserva") return `${hola} Quiero información sobre Pit Stop Mini Golf.`;
   return [
-    `${hola} Quiero reservar en Pitstop Minigolf:`,
+    `${hola} Quiero reservar en Pit Stop Mini Golf:`,
     `• Tipo: ${lead.visita}`,
     `• Fecha: ${lead.fecha ? formatDate(lead.fecha) : ""}`,
     `• Hora: ${lead.hora}`,

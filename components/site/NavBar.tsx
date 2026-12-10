@@ -44,7 +44,7 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
   return (
     <>
       <header className="nav">
-        <Link href="/" className="nav-logo" aria-label="Pitstop Minigolf, ir al inicio" onClick={() => setMenuOpen(false)}>
+        <Link href="/" className="nav-logo" aria-label="Pit Stop Mini Golf, ir al inicio" onClick={() => setMenuOpen(false)}>
           <span className="mark">{BRAND.name}</span>
         </Link>
 
@@ -55,7 +55,7 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
         <div className="nav-actions">
           <Link
             href="/reservar"
-            className="btn btn-pit nav-cta"
+            className="btn btn-red nav-cta"
             aria-current={pathname === "/reservar" ? "page" : undefined}
             onClick={() => setMenuOpen(false)}
           >

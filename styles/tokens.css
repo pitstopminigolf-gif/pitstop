@@ -1,0 +1,85 @@
+/* Sistema de diseño de Pit Stop Mini Golf.
+   Este archivo y lib/brand-tokens.ts (para el 3D) son los únicos con colores escritos a mano.
+
+   Reglas de contraste:
+   - Rojo sobre crema o crema sobre rojo: solo bold de 18px o más (botones, títulos).
+     Texto pequeño en rojo → --red-700.
+   - Crema sobre verde: solo títulos en Passion One de 24px o más. Texto corrido sobre verde → negro. */
+
+:root {
+  /* ---------- color: base ---------- */
+  --green-500: #799354;
+  --red-500: #e32800;
+  --black: #000000;
+  --cream: #f4f2e1;
+
+  /* ---------- color: derivados ---------- */
+  --green-700: #4f6235;
+  --green-300: #8fa868;
+  --red-700: #b82000;
+  --cream-200: #e9e6cf;
+  --ink-muted: rgba(0, 0, 0, 0.68);
+
+  /* ---------- color: semánticos ---------- */
+  --bg: var(--cream);
+  --surface: var(--cream);
+  --surface-alt: var(--cream-200);
+  --surface-dark: var(--black);
+  --text: var(--black);
+  --text-muted: var(--ink-muted);
+  --text-on-dark: var(--cream);
+  --accent: var(--green-500);
+  --link: var(--green-700);
+  --cta-bg: var(--red-500);
+  --cta-text: var(--cream);
+  --cta-hover: var(--red-700);
+  --error: var(--red-700);
+  --success: var(--green-700);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --border: rgba(0, 0, 0, 0.85); /* inputs */
+  --separator: var(--cream-200);
+  --focus-color: var(--red-500);
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ---------- tipografía ---------- */
+  --font-display: "Passion One", "Arial Black", sans-serif;
+  --font-text: "Open Sauce Sans", system-ui, sans-serif;
+  --fs-display: clamp(44px, 7vw, 80px);
+  --fs-h1: clamp(36px, 5vw, 56px);
+  --fs-h2: clamp(28px, 3.6vw, 40px);
+  --fs-h3: 22px;
+  --lh-h3: 1.25;
+  --fs-body: 17px;
+  --lh-body: 1.55;
+  --fs-small: 14px;
+  --lh-small: 1.45;
+  --fs-button: 18px;
+  --lh-display: 0.95;
+  --ls-display: 0.01em;
+  --fw-regular: 400;
+  --fw-bold: 700;
+
+  /* ---------- espacio ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---------- forma ---------- */
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --border-w: 2px;
+  --shadow-press: 0 4px 0 rgba(0, 0, 0, 0.18);
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.18);
+
+  /* ---------- movimiento ---------- */
+  --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --dur-fast: 160ms;
+  --dur-sheet: 420ms;
+}

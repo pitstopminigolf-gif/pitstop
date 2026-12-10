@@ -20,4 +20,5 @@ export type SimState = {
   mode: Mode;
   read: number; // letrero que se está leyendo
   introT: number;
+  settling: boolean; // la cámara todavía se está acomodando
 };

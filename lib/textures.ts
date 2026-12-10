@@ -1,17 +1,6 @@
 // Texturas dibujadas en canvas: no hay imágenes que cargar.
 import * as THREE from "three";
-
-export const COLORS = {
-  turf: "#3e9b4f",
-  turfStripe: "#4aab5a",
-  turfDark: "#2f7d3e",
-  kerbRed: "#d7263d",
-  kerbWhite: "#f4f6f1",
-  pit: "#ffc83d",
-  water: "#2e86de",
-  sand: "#e8c98a",
-  ink: "#15181e",
-};
+import { PARK } from "./brand-tokens";
 
 const cache = new Map<string, THREE.Texture>();
 
@@ -51,9 +40,9 @@ function make(key: string, w: number, h: number, draw: (c: CanvasRenderingContex
 /** Franjas de corte del pasto: una franja clara cada 1.6 m. */
 export const turfTexture = () => {
   const t = make("turf", 128, 8, (c) => {
-    c.fillStyle = COLORS.turf;
+    c.fillStyle = PARK.turf;
     c.fillRect(0, 0, 128, 8);
-    c.fillStyle = COLORS.turfStripe;
+    c.fillStyle = PARK.turfStripe;
     c.fillRect(0, 0, 64, 8);
   });
   t.repeat.set(1 / 1.6, 1 / 1.6);
@@ -65,11 +54,11 @@ export const kerbTexture = () =>
   make("kerb", 128, 8, (c) => {
     const g = c.createLinearGradient(0, 0, 128, 0);
     const soft = 3 / 128; // ancho de la transición
-    g.addColorStop(0, COLORS.kerbRed);
-    g.addColorStop(0.5 - soft, COLORS.kerbRed);
-    g.addColorStop(0.5 + soft, COLORS.kerbWhite);
-    g.addColorStop(1 - soft, COLORS.kerbWhite);
-    g.addColorStop(1, COLORS.kerbRed);
+    g.addColorStop(0, PARK.kerbRed);
+    g.addColorStop(0.5 - soft, PARK.kerbRed);
+    g.addColorStop(0.5 + soft, PARK.kerbCream);
+    g.addColorStop(1 - soft, PARK.kerbCream);
+    g.addColorStop(1, PARK.kerbRed);
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 8);
   });
@@ -82,7 +71,7 @@ export const checkerTexture = () =>
     (c) => {
       for (let y = 0; y < 3; y++)
         for (let x = 0; x < 4; x++) {
-          c.fillStyle = (x + y) % 2 ? COLORS.ink : COLORS.kerbWhite;
+          c.fillStyle = (x + y) % 2 ? PARK.checkerDark : PARK.checkerLight;
           c.fillRect(x * 16, y * 16, 16, 16);
         }
     },
@@ -92,9 +81,9 @@ export const checkerTexture = () =>
 /** Flechas de turbo; se anima moviendo el offset. */
 export const chevronTexture = () =>
   make("chevron", 128, 128, (c) => {
-    c.fillStyle = "rgba(21,24,30,0.45)";
+    c.fillStyle = PARK.chevronBase;
     c.fillRect(0, 0, 128, 128);
-    c.strokeStyle = COLORS.pit;
+    c.strokeStyle = PARK.chevron;
     c.lineWidth = 18;
     c.lineJoin = "miter";
     c.beginPath();
@@ -106,10 +95,10 @@ export const chevronTexture = () =>
 
 export const sandTexture = () =>
   make("sand", 128, 128, (c) => {
-    c.fillStyle = COLORS.sand;
+    c.fillStyle = PARK.sand;
     c.fillRect(0, 0, 128, 128);
     for (let i = 0; i < 500; i++) {
-      c.fillStyle = Math.random() > 0.5 ? "rgba(150,110,50,0.18)" : "rgba(255,255,255,0.22)";
+      c.fillStyle = Math.random() > 0.5 ? PARK.sandGrain : PARK.speckLight;
       c.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
     }
   });
@@ -117,14 +106,14 @@ export const sandTexture = () =>
 export const asphaltTexture = () => {
   const t = make("asphalt", 256, 256, (c) => {
     // concreto claro con losas
-    c.fillStyle = "#c8c4ba";
+    c.fillStyle = PARK.concrete;
     c.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 3000; i++) {
       const v = Math.random();
-      c.fillStyle = v > 0.5 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)";
+      c.fillStyle = v > 0.5 ? PARK.speckLight : PARK.speckDark;
       c.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5);
     }
-    c.strokeStyle = "rgba(0,0,0,0.10)";
+    c.strokeStyle = PARK.seam;
     c.lineWidth = 2;
     c.strokeRect(1, 1, 254, 254);
   });
@@ -134,9 +123,9 @@ export const asphaltTexture = () => {
 
 export const waterTexture = () =>
   make("water", 128, 128, (c) => {
-    c.fillStyle = COLORS.water;
+    c.fillStyle = PARK.water;
     c.fillRect(0, 0, 128, 128);
-    c.strokeStyle = "rgba(255,255,255,0.35)";
+    c.strokeStyle = PARK.wave;
     c.lineWidth = 3;
     for (let y = 16; y < 128; y += 32) {
       c.beginPath();

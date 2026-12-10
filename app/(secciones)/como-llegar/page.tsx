@@ -15,7 +15,7 @@ export default function ComoLlegarPage() {
         {BRAND.mapsEmbedUrl ? (
           <iframe
             src={BRAND.mapsEmbedUrl}
-            title="Mapa de Pitstop Minigolf en Google Maps"
+            title="Mapa de Pit Stop Mini Golf en Google Maps"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen

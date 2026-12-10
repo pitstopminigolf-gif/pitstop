@@ -7,17 +7,14 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { SECTIONS, isPanelPath, pageOf, sectionIndexOf } from "@/content/sections";
+import { BRAND, SECTIONS, isPanelPath, pageOf, sectionIndexOf } from "@/content/sections";
 import { rememberUtm } from "@/lib/lead-client";
 import type { Mode, SimState } from "@/components/park/sim";
 import NavBar from "./NavBar";
 import { WhatsAppFab } from "./forms";
 
-// El parque es 100 % WebGL: se carga solo en el navegador.
-const Park = dynamic(() => import("@/components/park/Park"), {
-  ssr: false,
-  loading: () => <div className="loading">Abriendo el parque…</div>,
-});
+// El parque es 100 % WebGL: se carga solo en el navegador, y después de la primera pintura.
+const Park = dynamic(() => import("@/components/park/Park"), { ssr: false });
 
 const aimAt = (i: number, from = HOLES[i].tee) => Math.atan2(HOLES[i].cup.y - from.y, HOLES[i].cup.x - from.x);
 
@@ -36,6 +33,7 @@ const freshSim = (): SimState => ({
   mode: "intro",
   read: 0,
   introT: 0,
+  settling: true,
 });
 
 type ParkCtx = {
@@ -62,6 +60,29 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const [shots, setShots] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [parkOn, setParkOn] = useState(false); // ya se pidió el código del 3D
+  const [parkReady, setParkReady] = useState(false); // ya se dibujó el primer cuadro
+
+  // el 3D (three.js) se pide cuando la página ya cargó y el navegador está libre:
+  // la barra y el panel pintan primero y la descarga no compite con ellos
+  useEffect(() => {
+    let idle = 0;
+    let timer = 0;
+    const start = () => {
+      // Safari no tiene requestIdleCallback
+      if (typeof window.requestIdleCallback === "function")
+        idle = window.requestIdleCallback(() => setParkOn(true), { timeout: 1500 });
+      else timer = setTimeout(() => setParkOn(true), 200) as unknown as number;
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      if (idle) window.cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+  }, []);
+  const onParkReady = useCallback(() => setParkReady(true), []);
 
   const setMode = useCallback((m: Mode) => {
     sim.current.mode = m;
@@ -148,7 +169,23 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{ hole, sunk, playHole, closePanel }}>
-      <Park sim={sim} onSection={onSection} onIntroDone={onIntroDone} onSunk={onSunk} onWater={onWater} onShot={onShot} />
+      {parkOn && (
+        <Park
+          sim={sim}
+          onSection={onSection}
+          onIntroDone={onIntroDone}
+          onSunk={onSunk}
+          onWater={onWater}
+          onShot={onShot}
+          onReady={onParkReady}
+        />
+      )}
+      {/* pantalla de carga ligera (solo HTML y CSS) mientras llega el 3D */}
+      <div className={`park-loader${parkReady ? " is-done" : ""}`} aria-hidden="true">
+        <span className="mark">{BRAND.name}</span>
+        <span className="park-loader-bar" />
+        <span className="park-loader-text">Abriendo el parque…</span>
+      </div>
 
       <NavBar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 

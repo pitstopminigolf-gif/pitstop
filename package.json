@@ -11,7 +11,8 @@
     "start": "next start"
   },
   "dependencies": {
-    "@fontsource-variable/anybody": "~5.3.1",
+    "@fontsource/open-sauce-sans": "~5.3.1",
+    "@fontsource/passion-one": "~5.3.1",
     "@react-three/drei": "~10.7.9",
     "@react-three/fiber": "~9.8.2",
     "next": "~16.5.1",

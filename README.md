@@ -1,12 +1,12 @@
 # pitstop
 
-Sitio de Pitstop Minigolf ([pitstopminigolf.com](https://pitstopminigolf.com)): un parque de minigolf en 3D donde la información está en letreros dentro del mundo.
+Sitio de Pit Stop Mini Golf ([pitstopminigolf.com](https://pitstopminigolf.com)): un parque de minigolf en 3D donde la información está en letreros dentro del mundo.
 
 Hecho con Next.js 16 (App Router) y React Three Fiber. Se publica en Vercel con cada push a `main`.
 
 ## Cómo funciona
 
-Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja desde el cielo, pasa por el taller de Pitstop y se queda detrás de tu bola en el hoyo 1. No hay pantalla de inicio ni marcador: el parque es el sitio.
+Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja desde el cielo, pasa por el taller de Pit Stop y se queda detrás de tu bola en el hoyo 1. No hay pantalla de inicio ni marcador: el parque es el sitio.
 
 - **Tirar:** arrastra hacia atrás y suelta (mouse o dedo). Con teclado: flechas para apuntar y dar fuerza, Enter para tirar.
 - **Secciones:** cada green tiene un letrero y una página real: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`. Se llega con la barra de arriba, tocando un letrero o una bandera, o embocando la bola. La cámara vuela al letrero y el contenido sale en un panel a la derecha (en celular, una hoja abajo). Esc o "cerrar" regresa a `/` y a la bola.
@@ -35,6 +35,8 @@ npm run build && npm start   # producción
 | Ubicación de los greens, letreros y taller en el parque | `lib/world.ts` |
 | Física de la bola | `lib/physics.ts` |
 | Sonidos (sintetizados, sin archivos) | `lib/sound.ts` |
+| Sistema de diseño (colores, tipografía, espacios, radios, sombras, movimiento) | `styles/tokens.css` |
+| Colores, luz y fuentes del parque 3D (mismos valores que los tokens CSS) | `lib/brand-tokens.ts` |
 | Texturas (pasto, pianos, concreto, letreros) | `lib/textures.ts` |
 | Escenario: cielo, luz, taller, árboles, conos | `components/park/Scene.tsx` |
 | Cada green en 3D | `components/park/Green.tsx` |
@@ -59,3 +61,9 @@ Los dos hacen `POST /api/leads`, que valida en servidor y llama a `saveLead()` e
 | Envío desde el navegador, apertura de WhatsApp, utm_* | `lib/lead-client.ts` |
 | Formularios y botón flotante | `components/site/forms.tsx` |
 | Tipos de visita, horarios de reserva, datos del aviso de privacidad | `content/sections.ts` |
+
+## Sistema de diseño
+
+- Colores, tipografía y medidas viven en `styles/tokens.css` (CSS) y `lib/brand-tokens.ts` (3D). Son los únicos archivos con colores escritos a mano: si cambia un color, se cambia en los dos.
+- Fuentes servidas desde el propio sitio con Fontsource: **Passion One** (títulos, siempre en mayúsculas) y **Open Sauce Sans** (texto), en 400 y 700.
+- Contraste: rojo sobre crema (o al revés) solo en bold de 18 px o más; texto pequeño en rojo usa `--red-700`. Crema sobre verde solo en títulos Passion One de 24 px o más; el texto corrido sobre verde va en negro.

@@ -16,7 +16,7 @@ export const PLACE: { x: number; z: number }[] = [
   { x: -11, z: -20 },
 ];
 
-// el taller de Pitstop ocupa el sexto lugar de la cuadrícula
+// el taller de Pit Stop ocupa el sexto lugar de la cuadrícula
 export const GARAGE = { x: -24, z: -14 };
 
 export const toWorld = (hole: number, p: Vec) => ({

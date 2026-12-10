@@ -3,7 +3,7 @@ import Link from "next/link";
 import { pageById, sectionById, type Fact, type PageId, type SectionId } from "@/content/sections";
 import type { Metadata } from "next";
 
-const OG = { siteName: "Pitstop Minigolf", locale: "es_MX", type: "website" as const };
+const OG = { siteName: "Pit Stop Mini Golf", locale: "es_MX", type: "website" as const };
 
 export function sectionMetadata(id: SectionId | PageId): Metadata {
   const s = id === "reservar" || id === "aviso-de-privacidad" ? pageById(id) : sectionById(id);
@@ -11,7 +11,7 @@ export function sectionMetadata(id: SectionId | PageId): Metadata {
     title: s.metaTitle,
     description: s.metaDescription,
     alternates: { canonical: s.href },
-    openGraph: { ...OG, title: `${s.metaTitle} | Pitstop Minigolf`, description: s.metaDescription, url: s.href },
+    openGraph: { ...OG, title: `${s.metaTitle} | Pit Stop Mini Golf`, description: s.metaDescription, url: s.href },
   };
 }
 
