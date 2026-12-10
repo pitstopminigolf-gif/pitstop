@@ -53,9 +53,14 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
         </nav>
 
         <div className="nav-actions">
-          <a className="btn btn-pit nav-cta" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">
+          <Link
+            href="/reservar"
+            className="btn btn-pit nav-cta"
+            aria-current={pathname === "/reservar" ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             Reservar
-          </a>
+          </Link>
           <button
             type="button"
             className="icon-btn"

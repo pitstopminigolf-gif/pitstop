@@ -1,11 +1,12 @@
 // Piezas de contenido que comparten las páginas (se renderizan en servidor).
-import { BRAND, sectionById, type Fact, type SectionId } from "@/content/sections";
+import Link from "next/link";
+import { pageById, sectionById, type Fact, type PageId, type SectionId } from "@/content/sections";
 import type { Metadata } from "next";
 
 const OG = { siteName: "Pitstop Minigolf", locale: "es_MX", type: "website" as const };
 
-export function sectionMetadata(id: SectionId): Metadata {
-  const s = sectionById(id);
+export function sectionMetadata(id: SectionId | PageId): Metadata {
+  const s = id === "reservar" || id === "aviso-de-privacidad" ? pageById(id) : sectionById(id);
   return {
     title: s.metaTitle,
     description: s.metaDescription,
@@ -33,10 +34,11 @@ export function Facts({ items, label }: { items: Fact[]; label?: string }) {
   );
 }
 
-export function ReserveButton({ label = "Reservar por WhatsApp" }: { label?: string }) {
+// todo contacto pasa por el formulario de /reservar antes de llegar a WhatsApp
+export function ReserveButton({ label = "Reservar" }: { label?: string }) {
   return (
-    <a className="btn btn-red" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">
+    <Link className="btn btn-red" href="/reservar">
       {label}
-    </a>
+    </Link>
   );
 }

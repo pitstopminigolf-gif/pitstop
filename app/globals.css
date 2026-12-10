@@ -30,7 +30,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -202,7 +204,8 @@ button {
   background: rgba(244, 246, 241, 0.22);
 }
 .icon-btn svg,
-.panel-close svg {
+.panel-close svg,
+.fab-close svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -572,6 +575,260 @@ button {
 @keyframes sheet-in {
   from {
     transform: translateY(100%);
+  }
+}
+
+/* ---------- formularios ---------- */
+.form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.form-req {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.75;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.field label {
+  font-weight: 700;
+  font-size: 15px;
+}
+.field-opt {
+  font-weight: 500;
+  opacity: 0.7;
+}
+.field input:not([type="checkbox"]),
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid rgba(21, 24, 30, 0.35);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 16px; /* 16px o más: iOS no hace zoom al enfocar */
+  line-height: 1.3;
+}
+.field textarea {
+  resize: vertical;
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 3px solid var(--pit);
+  outline-offset: 1px;
+  border-color: var(--ink);
+}
+.field [aria-invalid="true"] {
+  border-color: var(--kerb);
+}
+.field-error {
+  margin: 0;
+  color: #b0122a;
+  font-size: 14px;
+  font-weight: 700;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field-check {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+}
+.field-check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--kerb);
+}
+.field-check label {
+  font-weight: 600;
+}
+.field-check .field-error {
+  grid-column: 1 / -1;
+}
+.form .field-check a {
+  color: inherit;
+}
+.form-submit {
+  width: 100%;
+  gap: 10px;
+}
+.form-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.form-note {
+  margin: -6px 0 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+}
+.form-status {
+  margin: 0;
+  font-weight: 700;
+}
+.form-status:empty {
+  display: none;
+}
+/* campo trampa para bots: fuera de la vista, no display:none */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.panel-legal {
+  margin-top: 24px;
+  font-size: 14px;
+  text-align: center;
+}
+.legal ul {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+.legal li {
+  margin-bottom: 4px;
+}
+
+/* ---------- botón flotante de WhatsApp ---------- */
+.fab-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 35;
+}
+.fab-wrap[hidden] {
+  display: none;
+}
+/* con el panel abierto se corre a la izquierda para no taparlo */
+.fab-wrap.with-panel {
+  right: calc(var(--panel-w) + var(--panel-gap) * 2 + 4px);
+}
+.fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 18px 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #25d366;
+  color: #0b2e17;
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: 0 6px 0 rgba(21, 24, 30, 0.25), 0 10px 24px rgba(21, 24, 30, 0.25);
+}
+.fab:active {
+  transform: translateY(2px);
+}
+.wa-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.btn-wa {
+  background: #25d366;
+  color: #0b2e17;
+}
+.fab-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--nav-h) - 100px);
+  overflow-y: auto;
+  padding: 16px 18px 18px;
+  border-radius: 14px;
+  background: var(--chalk);
+  box-shadow: 0 10px 0 rgba(21, 24, 30, 0.25), 0 18px 40px rgba(21, 24, 30, 0.3);
+  animation: rise-pop 220ms ease-out both;
+}
+@keyframes rise-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.fab-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fab-pop h2 {
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 80%;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.fab-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(21, 24, 30, 0.08);
+}
+.form-mini {
+  margin-top: 10px;
+}
+.fab-backdrop {
+  display: none;
+}
+
+/* celular: solo el ícono (56px) y el formulario como hoja chica */
+@media (max-width: 759.98px) {
+  .fab {
+    width: 56px;
+    height: 56px;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .fab .wa-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .fab-label {
+    display: none;
+  }
+  /* la hoja de la sección ocupa el fondo: el botón se esconde para no tapar sus botones */
+  .fab-wrap.with-panel {
+    display: none;
+  }
+  .fab-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(21, 24, 30, 0.45);
+  }
+  .fab-pop {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 85dvh;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  /* el aviso de cómo tirar no queda debajo del botón */
+  .hint {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 68px);
   }
 }
 

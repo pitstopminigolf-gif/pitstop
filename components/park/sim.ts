@@ -1,7 +1,8 @@
 import type { Ball } from "@/lib/physics";
 import type { Vec } from "@/lib/holes";
 
-export type Mode = "intro" | "play" | "read";
+// page: hay un panel abierto que no es de un green (reservar, aviso): la cámara se queda en la bola sin tirar
+export type Mode = "intro" | "play" | "read" | "page";
 
 /** Estado mutable que comparten la física, la cámara y los objetos animados. */
 export type SimState = {

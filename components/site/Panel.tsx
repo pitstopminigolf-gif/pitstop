@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { SECTIONS, sectionIndexOf } from "@/content/sections";
+import { SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
 import { COMPACT_MAX } from "@/lib/viewport";
 import { usePark } from "./SiteShell";
 
@@ -17,6 +17,8 @@ export default function Panel({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const idx = sectionIndexOf(pathname);
   const section = SECTIONS[idx];
+  const page = section ? undefined : pageOf(pathname); // reservar, aviso: panel sin green
+  const info = section ?? page;
   const { hole, sunk, playHole, closePanel } = usePark();
   const panel = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -79,17 +81,19 @@ export default function Panel({ children }: { children: React.ReactNode }) {
     };
   }, [closePanel]);
 
-  if (!section) return null;
+  if (!info) return null;
   const next = (idx + 1) % HOLES.length;
 
   return (
     <main ref={panel} className="panel" id="contenido" aria-labelledby="panel-title">
       <div className="panel-grip" aria-hidden="true" />
       <header className="panel-head">
-        <span className="panel-num" aria-hidden="true">
-          {section.hole}
-        </span>
-        <span className="panel-name">{section.name}</span>
+        {section && (
+          <span className="panel-num" aria-hidden="true">
+            {section.hole}
+          </span>
+        )}
+        <span className="panel-name">{info.name}</span>
         <Link href="/" className="panel-close" aria-label="Cerrar y volver al parque">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -98,29 +102,37 @@ export default function Panel({ children }: { children: React.ReactNode }) {
       </header>
       <div ref={scroller} className="panel-scroll">
         <h1 id="panel-title" ref={heading} tabIndex={-1}>
-          {section.title}
+          {info.title}
         </h1>
         {children}
 
         {/* el juego sigue: desde aquí se puede saltar a jugar este green */}
-        <div className="panel-game">
-          {sunk === idx ? (
-            <>
-              <p>¡Embocaste el hoyo {idx + 1}!</p>
-              <button type="button" className="btn btn-ink" onClick={() => playHole(next)}>
-                {next === 0 ? "Volver al hoyo 1" : `Seguir al hoyo ${next + 1}`}
+        {section && (
+          <div className="panel-game">
+            {sunk === idx ? (
+              <>
+                <p>¡Embocaste el hoyo {idx + 1}!</p>
+                <button type="button" className="btn btn-ink" onClick={() => playHole(next)}>
+                  {next === 0 ? "Volver al hoyo 1" : `Seguir al hoyo ${next + 1}`}
+                </button>
+              </>
+            ) : idx !== hole ? (
+              <button type="button" className="btn btn-line" onClick={() => playHole(idx)}>
+                Jugar el hoyo {idx + 1}
               </button>
-            </>
-          ) : idx !== hole ? (
-            <button type="button" className="btn btn-line" onClick={() => playHole(idx)}>
-              Jugar el hoyo {idx + 1}
-            </button>
-          ) : (
-            <Link href="/" className="btn btn-line">
-              Volver a mi bola
-            </Link>
-          )}
-        </div>
+            ) : (
+              <Link href="/" className="btn btn-line">
+                Volver a mi bola
+              </Link>
+            )}
+          </div>
+        )}
+
+        {page?.id !== "aviso-de-privacidad" && (
+          <p className="panel-legal">
+            <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
+          </p>
+        )}
       </div>
     </main>
   );

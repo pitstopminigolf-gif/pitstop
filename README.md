@@ -14,7 +14,7 @@ Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja 
 
 ## Correr en local
 
-Requiere Node 20 o más nuevo.
+Requiere Node 20.9 o más nuevo.
 
 ```bash
 npm install
@@ -43,8 +43,19 @@ npm run build && npm start   # producción
 | Lienzo 3D (greens, letreros, escenario) | `components/park/Park.tsx` |
 | Medidas de barra y panel (deben coincidir con el CSS) | `lib/viewport.ts` |
 
-## Vista previa estática
+## Leads (reservas y WhatsApp)
 
-```bash
-STATIC_EXPORT=1 npm run build   # genera out/ (no se sube al repo)
-```
+Todo contacto pasa por un registro antes de abrir WhatsApp:
+
+- `/reservar`: formulario de solicitud (el botón "Reservar" de la barra lleva ahí).
+- Botón flotante "Escríbenos": mini formulario con nombre y teléfono.
+
+Los dos hacen `POST /api/leads`, que valida en servidor y llama a `saveLead()` en `lib/leads.ts`. Hoy `saveLead()` solo escribe el lead en los logs de Vercel (busca `[lead]`); ahí van los TODO de base de datos y correo con Resend. Después del POST se abre WhatsApp con el mensaje prellenado, aunque la API falle. Al registrarse con éxito se hace `dataLayer.push({ event: "generate_lead", lead_type })` para GA4 / Meta Pixel.
+
+| Qué | Archivo |
+| --- | --- |
+| Guardar y notificar un lead | `lib/leads.ts` |
+| Validación (compartida navegador/servidor) y texto de WhatsApp | `lib/lead-schema.ts` |
+| Envío desde el navegador, apertura de WhatsApp, utm_* | `lib/lead-client.ts` |
+| Formularios y botón flotante | `components/site/forms.tsx` |
+| Tipos de visita, horarios de reserva, datos del aviso de privacidad | `content/sections.ts` |

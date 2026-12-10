@@ -7,9 +7,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { SECTIONS, sectionIndexOf } from "@/content/sections";
+import { SECTIONS, isPanelPath, pageOf, sectionIndexOf } from "@/content/sections";
+import { rememberUtm } from "@/lib/lead-client";
 import type { Mode, SimState } from "@/components/park/sim";
 import NavBar from "./NavBar";
+import { WhatsAppFab } from "./forms";
 
 // El parque es 100 % WebGL: se carga solo en el navegador.
 const Park = dynamic(() => import("@/components/park/Park"), {
@@ -50,6 +52,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const section = sectionIndexOf(pathname);
+  const isPage = !!pageOf(pathname);
+  const panelOpen = section >= 0 || isPage;
 
   const sim = useRef<SimState>(freshSim());
   const [mode, setModeState] = useState<Mode>("intro");
@@ -85,13 +89,20 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     if (section >= 0) {
       s.read = section;
       setMode("read");
+    } else if (isPage) {
+      setMode("page");
+    } else if (s.mode === "page") {
+      setMode("play");
     } else if (s.mode === "read") {
       // al cerrar el panel de un hoyo embocado se sigue al siguiente
       if (s.sinking) placeAtTee((s.hole + 1) % HOLES.length);
       setSunk(null);
       setMode("play");
     }
-  }, [section, setMode, placeAtTee]);
+  }, [section, isPage, setMode, placeAtTee]);
+
+  // utm_* de la URL de llegada: se adjuntan a los leads aunque el visitante navegue
+  useEffect(rememberUtm, []);
 
   const closePanel = useCallback(() => router.push("/"), [router]);
 
@@ -129,7 +140,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (menuOpen) setMenuOpen(false);
-      else if (sectionIndexOf(window.location.pathname) >= 0) closePanel();
+      else if (isPanelPath(window.location.pathname)) closePanel();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -154,6 +165,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       )}
 
       {children}
+
+      <WhatsAppFab withPanel={panelOpen} hidden={menuOpen} />
     </Ctx.Provider>
   );
 }

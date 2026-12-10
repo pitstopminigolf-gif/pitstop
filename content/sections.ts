@@ -89,6 +89,43 @@ export const SECTIONS: Section[] = [
 export const sectionById = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
 export const sectionIndexOf = (path: string) => SECTIONS.findIndex((s) => s.href === path);
 
+// ---------- páginas del panel que no son un green ----------
+
+export type PageId = "reservar" | "aviso-de-privacidad";
+
+export type Page = {
+  id: PageId;
+  href: `/${PageId}`;
+  name: string; // texto en la cabecera del panel
+  title: string; // titular de la página
+  metaTitle: string;
+  metaDescription: string;
+};
+
+export const PAGES: Page[] = [
+  {
+    id: "reservar",
+    href: "/reservar",
+    name: "Reservar",
+    title: "Aparta tu vuelta.",
+    metaTitle: "Reservar: aparta tu horario",
+    metaDescription: `Reserva tu visita a Pitstop Minigolf en ${BRAND.city}: juego libre, cumpleaños, empresas o torneos. Elige fecha, hora y personas y te confirmamos por WhatsApp.`,
+  },
+  {
+    id: "aviso-de-privacidad",
+    href: "/aviso-de-privacidad",
+    name: "Privacidad",
+    title: "Aviso de privacidad integral",
+    metaTitle: "Aviso de privacidad",
+    metaDescription: `Aviso de privacidad de Pitstop Minigolf: qué datos personales recabamos, para qué los usamos y cómo ejercer tus derechos ARCO.`,
+  },
+];
+
+export const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
+export const pageOf = (path: string) => PAGES.find((p) => p.href === path);
+/** Rutas que abren el panel sobre el parque (secciones y páginas extra). */
+export const isPanelPath = (path: string) => sectionIndexOf(path) >= 0 || !!pageOf(path);
+
 // ---------- contenido de cada página ----------
 
 export const NOSOTROS = {
@@ -163,4 +200,25 @@ export const COMO_LLEGAR = {
     { label: "Lunes a jueves", value: "[00:00 – 00:00]" },
     { label: "Viernes a domingo", value: "[00:00 – 00:00]" },
   ] as Fact[],
+};
+
+// ---------- reservas ----------
+
+export const RESERVAR = {
+  body: ["Déjanos tus datos y el horario que buscas. Revisamos disponibilidad y te confirmamos por WhatsApp."],
+  visitTypes: ["Juego libre", "Cumpleaños", "Empresa / equipo", "Torneo", "Otro"],
+  // [Horarios de ejemplo: ajustar a los horarios reales de reserva]
+  times: ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
+  minPeople: 1,
+  maxPeople: 60,
+};
+
+// ---------- aviso de privacidad ----------
+// Estructura estándar de aviso integral (LFPDPPP). Debe revisarlo un abogado antes de publicarse.
+
+export const AVISO = {
+  company: "[Razón social]",
+  address: "[Domicilio completo: calle, número, colonia, código postal, municipio, estado]",
+  email: "[correo@pitstopminigolf.com]",
+  updated: "[Fecha de última actualización]",
 };
