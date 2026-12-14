@@ -3,19 +3,19 @@
   <defs>
     <style>
       .cls-1, .cls-2 {
-        fill: #f70000;
+        fill: #E32800;
       }
 
       .cls-3 {
-        fill: #f3f1de;
+        fill: #F4F2E1;
       }
 
       .cls-4 {
-        fill: #71934b;
+        fill: #799354;
       }
 
       .cls-2 {
-        stroke: #eb1d25;
+        stroke: #E32800;
         stroke-miterlimit: 10;
       }
     </style>
