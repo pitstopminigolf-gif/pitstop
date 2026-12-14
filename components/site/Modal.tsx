@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { LOGO, SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
+import { LOGO, PARQUE, SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
 import { navState, parkView, type ScreenRect } from "@/lib/viewport";
 import { usePark } from "./SiteShell";
 import { CloseIcon } from "./NavBar";
@@ -196,10 +196,11 @@ export default function Modal({ children }: { children: React.ReactNode }) {
         <div ref={box} className="modal" id="contenido" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <header className={`modal-head${scrolled ? " is-scrolled" : ""}`}>
             <div className="modal-titles">
+              <p className="modal-eyebrow">{info.eyebrow}</p>
               <h1 id="modal-title" ref={title} tabIndex={-1}>
                 {info.title}
               </h1>
-              {info.intro && <p className="modal-intro">{info.intro}</p>}
+              <p className="modal-intro">{info.intro}</p>
             </div>
             <button type="button" className="icon-btn" onClick={() => close()} aria-label="Cerrar y volver al parque">
               <CloseIcon />
@@ -211,7 +212,7 @@ export default function Modal({ children }: { children: React.ReactNode }) {
             {/* el juego sigue: desde aquí se puede saltar a jugar este green */}
             {section && (sunk === idx || idx !== hole) && (
               <div className="modal-game">
-                {sunk === idx && <p>¡Embocaste el hoyo {idx + 1}!</p>}
+                {sunk === idx && <p>{PARQUE.sunk}</p>}
                 <button
                   type="button"
                   className="btn btn-secondary"

@@ -1,21 +1,12 @@
 import { BRAND, COMO_LLEGAR, directionsUrl } from "@/content/sections";
-import { Facts, ReserveButton, Split, sectionMetadata } from "@/components/site/blocks";
+import { Facts, Split, sectionMetadata } from "@/components/site/blocks";
 
 export const metadata = sectionMetadata("como-llegar");
 
 export default function ComoLlegarPage() {
   return (
     <Split
-      main={
-        <>
-          <h2>Dirección</h2>
-          <address>{BRAND.address}</address>
-          <p className="muted">{COMO_LLEGAR.reference}</p>
-          <h2>Horarios</h2>
-          <Facts items={COMO_LLEGAR.hours} label="Horarios" />
-          <ReserveButton />
-        </>
-      }
+      main={<Facts items={COMO_LLEGAR.facts} label="Dirección y horarios" />}
       aside={
         <>
           <div className="map-frame">
@@ -34,7 +25,7 @@ export default function ComoLlegarPage() {
             )}
           </div>
           <a className="btn btn-secondary btn-block" href={directionsUrl} target="_blank" rel="noopener noreferrer">
-            Abrir en Google Maps
+            {COMO_LLEGAR.mapsButton}
           </a>
         </>
       }

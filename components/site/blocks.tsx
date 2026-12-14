@@ -8,10 +8,10 @@ const OG = { siteName: "Pit Stop Mini Golf", locale: "es_MX", type: "website" as
 export function sectionMetadata(id: SectionId | PageId): Metadata {
   const s = id === "reservar" || id === "aviso-de-privacidad" ? pageById(id) : sectionById(id);
   return {
-    title: s.metaTitle,
+    title: { absolute: s.metaTitle }, // ya trae "| Pit Stop Mini Golf"
     description: s.metaDescription,
     alternates: { canonical: s.href },
-    openGraph: { ...OG, title: `${s.metaTitle} | Pit Stop Mini Golf`, description: s.metaDescription, url: s.href },
+    openGraph: { ...OG, title: s.metaTitle, description: s.metaDescription, url: s.href },
   };
 }
 
@@ -35,20 +35,20 @@ export function Facts({ items, label }: { items: Fact[]; label?: string }) {
   );
 }
 
-/** Tabla de precios dentro de una tarjeta. */
-export function PriceTable({ items, title }: { items: Fact[]; title: string }) {
+/** Tabla de precios dentro de una tarjeta; cada precio puede llevar una nota debajo. */
+export function PriceTable({ items, label }: { items: Fact[]; label: string }) {
   return (
-    <section className="card price-table" aria-labelledby="precios-tabla">
-      <h2 id="precios-tabla">{title}</h2>
-      <dl>
-        {items.map((f, i) => (
-          <div key={i}>
-            <dt>{f.label}</dt>
-            <dd>{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <dl className="card price-table" aria-label={label}>
+      {items.map((f, i) => (
+        <div key={i}>
+          <dt>
+            {f.label}
+            {f.note && <span className="price-note">{f.note}</span>}
+          </dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

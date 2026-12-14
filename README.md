@@ -9,7 +9,7 @@ Hecho con Next.js 16 (App Router) y React Three Fiber. Se publica en Vercel con 
 Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja desde el cielo, pasa por el taller de Pit Stop y se queda detrás de tu bola en el hoyo 1. No hay pantalla de inicio ni marcador: el parque es el sitio.
 
 - **Tirar:** arrastra hacia atrás y suelta (mouse o dedo). Con teclado: flechas para apuntar y dar fuerza, Enter para tirar.
-- **Secciones:** cada green tiene un letrero (número y nombre) con un globo flotante encima, y una página real: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`. Se llega con el header, tocando un letrero, su globo o una bandera, o embocando la bola. La cámara vuela al letrero y el contenido sale en un modal grande que crece desde el letrero (en celular, a pantalla completa). Esc, "cerrar" o un clic fuera del modal regresa a `/` y a la bola. `/reservar` y `/aviso-de-privacidad` usan el mismo modal.
+- **Secciones:** cada green tiene un letrero (número y nombre) y una página real: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`. Se llega con el header, tocando un letrero o una bandera, o embocando la bola. El letrero del hoyo donde está la bola lleva un globo "Clic y conoce más". La cámara vuela al letrero y el contenido sale en un modal grande que crece desde el letrero (en celular, a pantalla completa). Esc, "cerrar" o un clic fuera del modal regresa a `/` y a la bola. `/reservar` y `/aviso-de-privacidad` usan el mismo modal.
 - El sitio no tiene audio.
 - El parque vive en el layout raíz, así que no se reinicia al cambiar de página. El contenido de cada sección se renderiza en servidor, con su propio title y description.
 
@@ -42,7 +42,7 @@ npm run build && npm start   # producción
 | Texturas (pasto, pianos, concreto, letreros) | `lib/textures.ts` |
 | Escenario: cielo, luz, taller, árboles, conos | `components/park/Scene.tsx` |
 | Cada green en 3D | `components/park/Green.tsx` |
-| Letreros y sus globos flotantes | `components/park/Board.tsx` |
+| Letreros y el globo del hoyo activo | `components/park/Board.tsx` |
 | Bola, mira, cámara y controles | `components/park/Player.tsx` |
 | Lienzo 3D (greens, letreros, escenario) | `components/park/Park.tsx` |
 | Puente interfaz ↔ parque (letrero en pantalla, cámara lista) | `lib/viewport.ts` |
@@ -51,7 +51,7 @@ npm run build && npm start   # producción
 
 Todo contacto pasa por un registro antes de abrir WhatsApp:
 
-- `/reservar`: formulario de solicitud (el botón "Reservar" del header lleva ahí). Acepta `?tipo=libre|cumpleanos|empresa|torneo|otro` para llegar con el tipo de visita ya elegido.
+- `/reservar`: formulario de solicitud (el botón "Reservar" del header lleva ahí). Acepta `?tipo=libre|cumpleanos|empresa|torneo|otro` para llegar con el tipo de visita ya elegido (los paquetes de Eventos lo usan).
 - Botón flotante "Escríbenos": mini formulario con nombre y teléfono.
 
 Los dos hacen `POST /api/leads`, que valida en servidor y llama a `saveLead()` en `lib/leads.ts`. Hoy `saveLead()` solo escribe el lead en los logs de Vercel (busca `[lead]`); ahí van los TODO de base de datos y correo con Resend. Después del POST se abre WhatsApp con el mensaje prellenado, aunque la API falle. Al registrarse con éxito se hace `dataLayer.push({ event: "generate_lead", lead_type })` para GA4 / Meta Pixel.
@@ -70,4 +70,4 @@ Los dos hacen `POST /api/leads`, que valida en servidor y llama a `saveLead()` e
 - Fuentes servidas desde el propio sitio con Fontsource: **Passion One** (títulos del modal, siempre en mayúsculas) y **Open Sauce Sans** (texto), en 400, 500 y 700.
 - Todos los botones son píldoras. El CTA usa `--red-600` (crema encima, 4.59:1). Texto pequeño en rojo usa `--red-700`. Crema sobre verde solo en títulos Passion One de 24 px o más.
 - El 3D usa tone mapping Neutral; la luz está calibrada para que el pasto al sol se vea `#799354` y las bardas rojo/crema de marca.
-- Textos: claridad antes que ingenio. Las frases en inglés de la marca solo como acento visual, nunca como etiqueta de botón.
+- Textos: voz de la marca (amigable, regia, competitiva y medio mamona) en títulos, intros y mensajes; botones, etiquetas del formulario y metadatos van claros. Todo el texto vive en `content/sections.ts`.

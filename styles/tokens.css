@@ -111,12 +111,12 @@
   --menu-row: 52px;
   --fab-h: 44px;
   --fab-size-sm: 52px;
-  --pin: 36px;
-  --pin-tip: 6px;
+  --bubble-pad-y: 8px;
+  --bubble-pad-x: 14px;
+  --bubble-tail: 8px;
   --check: 20px;
   --spinner: 16px;
   --icon-wa: 22px;
-  --pin-label-h: 28px;
   --loader-logo: 240px;
   --loader-logo-sm: 180px;
   --loader-bar-w: 160px;
@@ -128,7 +128,8 @@
   --stroke-w: 2px; /* íconos y spinner */
   --fact-min: 140px;
   --sheet-max: 85dvh; /* hoja chica del formulario de WhatsApp en celular */
-  --pin-shadow-blur: 2px;
+  --eyebrow-gap: 6px; /* entre el eyebrow y el título del modal */
+  --intro-measure: 60ch;
 
   /* modal de sección */
   --modal-w: min(1100px, 92vw);
@@ -142,12 +143,12 @@
 
   /* ---------- movimiento ---------- */
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
-  --ease-bob: ease-in-out;
+  --ease-float: ease-in-out;
   --dur-fast: 160ms;
   --dur-spin: 700ms;
   --delay-hint: 400ms;
   --dur-modal: 380ms;
-  --dur-bob: 2.4s;
-  --bob-y: -6px;
-  --bob-stagger: 0.3s;
+  --dur-float: 2.6s;
+  --float-y: -4px;
+  --dur-bubble-in: 200ms;
 }

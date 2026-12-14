@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RESERVAR } from "@/content/sections";
+import { ESCRIBENOS, RESERVAR } from "@/content/sections";
 import { HONEYPOT, todayMx, validateLead, type LeadErrors, type LeadType } from "@/lib/lead-schema";
 import { sendLead } from "@/lib/lead-client";
 import { useModal } from "./Modal";
@@ -127,6 +127,18 @@ function useLeadForm(tipo: LeadType) {
   return { errors, sending, sent, onSubmit, onChange };
 }
 
+/** Error que no es de un campo visible (p. ej. el servidor rechazó la solicitud sin decir qué campo). */
+function GeneralError({ errors, fields }: { errors: LeadErrors; fields: string[] }) {
+  const general = Object.keys(errors).some((k) => !fields.includes(k));
+  return general ? (
+    <p className="form-error col-12" role="alert">
+      {RESERVAR.generalError}
+    </p>
+  ) : null;
+}
+const RESERVA_FIELDS = ["nombre", "telefono", "correo", "visita", "fecha", "hora", "personas", "privacidad"];
+const WA_FIELDS = ["nombre", "telefono", "privacidad"];
+
 // ---------- /reservar ----------
 
 export function ReservaForm() {
@@ -138,8 +150,7 @@ export function ReservaForm() {
     setMinDate(todayMx());
     // /reservar?tipo=cumpleanos|empresa|torneo|libre|otro llega con el tipo ya elegido
     const tipo = new URLSearchParams(window.location.search).get("tipo") ?? "";
-    const preset = RESERVAR.visitTypeBySlug[tipo];
-    if (preset) setVisita(preset);
+    if (RESERVAR.visitTypes.some((t) => t.value === tipo)) setVisita(tipo);
   }, []);
 
   // los comentarios empiezan en 2 líneas y crecen hasta 4
@@ -152,9 +163,9 @@ export function ReservaForm() {
   if (sent)
     return (
       <div className="form-done" role="status">
-        <p>¡Listo! Te abrimos WhatsApp para confirmar tu reserva.</p>
+        <p>{RESERVAR.success}</p>
         <button type="button" className="btn btn-secondary" onClick={() => close()}>
-          Volver al parque
+          {RESERVAR.back}
         </button>
       </div>
     );
@@ -188,7 +199,9 @@ export function ReservaForm() {
             Elige una opción
           </option>
           {RESERVAR.visitTypes.map((t) => (
-            <option key={t}>{t}</option>
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
           ))}
         </select>
       </Field>
@@ -221,11 +234,12 @@ export function ReservaForm() {
         <textarea id="r-comentarios" name="comentarios" rows={2} maxLength={1000} onInput={grow} />
       </Field>
       <Honeypot prefix="r" />
+      <GeneralError errors={errors} fields={RESERVA_FIELDS} />
       <div className="form-end col-12">
         <PrivacyCheck prefix="r" error={errors.privacidad} />
         <button type="submit" className="btn btn-primary form-submit" disabled={sending} aria-busy={sending}>
           {sending && <Spinner />}
-          {sending ? "Enviando…" : "Enviar solicitud"}
+          {sending ? RESERVAR.sending : RESERVAR.submit}
         </button>
       </div>
     </form>
@@ -282,11 +296,12 @@ export function WhatsAppFab({ hidden }: { hidden: boolean }) {
             }}
           >
             <div className="fab-pop-head">
-              <h2 id="wa-title">Escríbenos por WhatsApp</h2>
+              <h2 id="wa-title">{ESCRIBENOS.title}</h2>
               <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Cerrar">
                 <CloseIcon />
               </button>
             </div>
+            <p className="fab-intro">{ESCRIBENOS.intro}</p>
             <form className="form" noValidate onSubmit={onSubmit} onChange={onChange}>
               <Field id="w-nombre" label="Nombre" error={errors.nombre}>
                 <input name="nombre" type="text" autoComplete="name" required maxLength={80} {...a11y("w-nombre", errors.nombre)} />
@@ -304,13 +319,14 @@ export function WhatsAppFab({ hidden }: { hidden: boolean }) {
                 />
               </Field>
               <Honeypot prefix="w" />
+              <GeneralError errors={errors} fields={WA_FIELDS} />
               <PrivacyCheck prefix="w" error={errors.privacidad} />
               <button type="submit" className="btn btn-primary btn-block form-submit" disabled={sending} aria-busy={sending}>
                 {sending ? <Spinner /> : <WhatsIcon />}
-                {sending ? "Enviando…" : "Abrir WhatsApp"}
+                {sending ? RESERVAR.sending : ESCRIBENOS.submit}
               </button>
               <p className="form-status" role="status">
-                {sent && "¡Listo! Te abrimos WhatsApp."}
+                {sent && ESCRIBENOS.success}
               </p>
             </form>
           </div>
@@ -326,7 +342,7 @@ export function WhatsAppFab({ hidden }: { hidden: boolean }) {
         aria-label="Escríbenos por WhatsApp"
       >
         <WhatsIcon />
-        <span className="fab-label">Escríbenos</span>
+        <span className="fab-label">{ESCRIBENOS.button}</span>
       </button>
     </div>
   );

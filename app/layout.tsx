@@ -7,12 +7,12 @@ import "@fontsource/open-sauce-sans/500.css";
 import "@fontsource/open-sauce-sans/700.css";
 import "@/styles/tokens.css";
 import "./globals.css";
-import { BRAND } from "@/content/sections";
+import { BRAND, HOME } from "@/content/sections";
 import { PALETTE } from "@/lib/brand-tokens";
 import { siteOpenGraph } from "@/components/site/blocks";
 import SiteShell from "@/components/site/SiteShell";
 
-const description = `Minigolf en ${BRAND.city} para jugar con amigos, pareja o familia. Precios, promociones, eventos y cómo llegar. Reserva en línea y te confirmamos por WhatsApp.`;
+const description = HOME.metaDescription;
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),

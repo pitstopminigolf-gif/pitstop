@@ -1,7 +1,7 @@
 // Forma y validación de un lead. La usan los formularios (navegador) y /api/leads (servidor),
 // así las dos validan exactamente igual.
 
-import { RESERVAR } from "@/content/sections";
+import { ERRORS, RESERVAR } from "@/content/sections";
 
 export type LeadType = "reserva" | "whatsapp";
 
@@ -55,14 +55,13 @@ export function validateLead(input: Record<string, unknown>): { lead?: Lead; err
   if (!tipo) return { errors: { tipo: "Tipo de solicitud no válido." } };
 
   const nombre = str(input.nombre, 80);
-  if (nombre.length < 2) errors.nombre = "Escribe tu nombre.";
+  if (nombre.length < 2) errors.nombre = ERRORS.nombre;
 
   const telefono = normalizePhone(str(input.telefono, 30));
-  if (!str(input.telefono, 30)) errors.telefono = "Escribe tu teléfono.";
-  else if (!telefono) errors.telefono = "Debe ser un celular de 10 dígitos, p. ej. 55 1234 5678.";
+  if (!telefono) errors.telefono = ERRORS.telefono;
 
   if (input.privacidad !== true && input.privacidad !== "on" && input.privacidad !== "true")
-    errors.privacidad = "Necesitamos que aceptes el aviso de privacidad.";
+    errors.privacidad = ERRORS.privacidad;
 
   const lead: Lead = {
     tipo,
@@ -74,25 +73,26 @@ export function validateLead(input: Record<string, unknown>): { lead?: Lead; err
 
   if (tipo === "reserva") {
     const correo = str(input.correo, 120);
-    if (correo && !EMAIL.test(correo)) errors.correo = "Revisa el correo (o déjalo vacío).";
+    if (correo && !EMAIL.test(correo)) errors.correo = ERRORS.correo;
     else if (correo) lead.correo = correo;
 
+    // el formulario manda el value (libre, cumpleanos…); al lead llega el texto (Juego libre, Cumpleaños…)
     const visita = str(input.visita, 40);
-    if (!RESERVAR.visitTypes.includes(visita)) errors.visita = "Elige el tipo de visita.";
-    else lead.visita = visita;
+    const tipoVisita = RESERVAR.visitTypes.find((t) => t.value === visita || t.label === visita);
+    if (!tipoVisita) errors.visita = ERRORS.visita;
+    else lead.visita = tipoVisita.label;
 
     const fecha = str(input.fecha, 10);
-    if (!DATE.test(fecha) || Number.isNaN(Date.parse(fecha))) errors.fecha = "Elige una fecha.";
-    else if (fecha < todayMx()) errors.fecha = "La fecha ya pasó: elige hoy o un día después.";
+    if (!DATE.test(fecha) || Number.isNaN(Date.parse(fecha)) || fecha < todayMx()) errors.fecha = ERRORS.fecha;
     else lead.fecha = fecha;
 
     const hora = str(input.hora, 5);
-    if (!RESERVAR.times.includes(hora)) errors.hora = "Elige una hora.";
+    if (!RESERVAR.times.includes(hora)) errors.hora = ERRORS.hora;
     else lead.hora = hora;
 
     const personas = Number(str(String(input.personas ?? ""), 4));
     if (!Number.isInteger(personas) || personas < RESERVAR.minPeople || personas > RESERVAR.maxPeople)
-      errors.personas = `Escribe un número de ${RESERVAR.minPeople} a ${RESERVAR.maxPeople}.`;
+      errors.personas = ERRORS.personas;
     else lead.personas = personas;
 
     const comentarios = str(input.comentarios, 1000);

@@ -11,7 +11,6 @@ export default function NosotrosPage() {
           <Paragraphs items={NOSOTROS.body} />
           <h2>{NOSOTROS.pista.title}</h2>
           <Paragraphs items={NOSOTROS.pista.body} />
-          <Facts items={NOSOTROS.pista.facts} label="El campo" />
         </>
       }
       aside={

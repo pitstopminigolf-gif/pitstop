@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Html } from "@react-three/drei";
-import type { Section } from "@/content/sections";
+import { PARQUE, type Section } from "@/content/sections";
 import { BOARD, boardPos } from "@/lib/world";
 import { FONTS, LIGHT, PARK } from "@/lib/brand-tokens";
 import { signTexture } from "@/lib/textures";
@@ -29,21 +29,31 @@ function faceTexture(section: Section, fontsReady: boolean) {
   });
 }
 
-const PIN_Y = BOARD.y + BOARD.h / 2 + 0.9; // un poco arriba del letrero
-const PIN_MIN_Y = 44; // px desde arriba del parque: el globo completo (con su sombra) queda a la vista
+const BUBBLE_Y = BOARD.y + BOARD.h / 2 + 0.25; // arriba del letrero: la colita apunta a su borde de arriba
+const BUBBLE_BELOW = BOARD.y - BOARD.h / 2 - 0.15; // alternativa: debajo del letrero, colita hacia arriba
+const BUBBLE_H = 44; // px: alto aproximado del globo, para saber si cabe completo en pantalla
 const v = new THREE.Vector3();
-const toScreen = (p: THREE.Vector3, camera: THREE.Camera, size: { width: number; height: number }) => {
-  p.project(camera);
-  return [(p.x + 1) * (size.width / 2), (1 - p.y) * (size.height / 2)] as [number, number];
+const toScreen = (el: THREE.Object3D, y: number, camera: THREE.Camera, size: { width: number; height: number }) => {
+  v.setFromMatrixPosition(el.matrixWorld).setY(y).project(camera);
+  return [(v.x + 1) * (size.width / 2), (1 - v.y) * (size.height / 2)] as [number, number];
 };
-/** Posición del globo en pantalla. Si la parte de arriba del letrero queda fuera (pasa con la cámara de
- *  juego), el globo se queda pegado al borde superior mientras se vea algo del letrero. */
-function pinPosition(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }) {
-  const [x, y] = toScreen(v.setFromMatrixPosition(el.matrixWorld), camera, size);
-  if (y >= PIN_MIN_Y) return [x, y];
-  // borde inferior del letrero
-  const [, bottom] = toScreen(v.setFromMatrixPosition(el.matrixWorld).setY(BOARD.y - BOARD.h / 2), camera, size);
-  return [x, bottom > PIN_MIN_Y ? PIN_MIN_Y : y];
+
+/** Posición del globo en pantalla: arriba del letrero; si ahí no cabe (con la cámara de juego la parte de
+ *  arriba del letrero suele quedar fuera), debajo del letrero. Si tampoco, se oculta: nunca se pega al borde. */
+function makeBubblePosition(anchor: React.RefObject<HTMLDivElement | null>) {
+  return (el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }) => {
+    const inX = (x: number) => x >= 0 && x <= size.width;
+    const [x, y] = toScreen(el, BUBBLE_Y, camera, size);
+    let side: "above" | "below" | null = null;
+    let pos: [number, number] = [x, y];
+    if (inX(x) && y >= BUBBLE_H && y <= size.height) side = "above";
+    else {
+      pos = toScreen(el, BUBBLE_BELOW, camera, size);
+      if (inX(pos[0]) && pos[1] >= 0 && pos[1] <= size.height - BUBBLE_H) side = "below";
+    }
+    if (anchor.current && side) anchor.current.dataset.side = side;
+    return side ? pos : [-10000, -10000];
+  };
 }
 
 export default function Board({
@@ -52,16 +62,21 @@ export default function Board({
   fontsReady,
   onOpen,
   coarse,
-  pinLayer,
+  active,
+  bubbleLayer,
 }: {
   idx: number;
   section: Section;
   fontsReady: boolean;
   onOpen: () => void;
   coarse: boolean; // con dedo: zona de toque más grande que el letrero
-  pinLayer: React.RefObject<HTMLElement | null>; // capa fija para los globos (ver Park)
+  active: boolean; // la bola está en este hoyo: su letrero lleva el globo
+  bubbleLayer: React.RefObject<HTMLElement | null>; // capa fija para el globo (ver Park)
 }) {
   const p = boardPos(idx);
+  const [hover, setHover] = useState(false);
+  const bubbleAnchor = useRef<HTMLDivElement>(null);
+  const bubblePosition = useMemo(() => makeBubblePosition(bubbleAnchor), []);
   const tex = useMemo(() => faceTexture(section, fontsReady), [section, fontsReady]);
 
   const postX = BOARD.w / 2 - 0.6;
@@ -82,12 +97,18 @@ export default function Board({
           e.stopPropagation();
           onOpen();
         }}
-        onPointerOver={() => (document.body.style.cursor = "pointer")}
-        onPointerOut={() => (document.body.style.cursor = "")}
+        onPointerOver={() => {
+          document.body.style.cursor = "pointer";
+          if (!coarse) setHover(true); // leve realce en escritorio
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "";
+          setHover(false);
+        }}
       >
         <mesh position={[0, BOARD.y, -0.02]}>
           <planeGeometry args={[BOARD.w, BOARD.h]} />
-          <meshStandardMaterial map={tex} roughness={0.7} emissive={LIGHT.signGlow} emissiveMap={tex} emissiveIntensity={0.18} side={THREE.FrontSide} />
+          <meshStandardMaterial map={tex} roughness={0.7} emissive={LIGHT.signGlow} emissiveMap={tex} emissiveIntensity={hover ? 0.32 : 0.18} side={THREE.FrontSide} />
         </mesh>
         {/* con el dedo: también cuentan los postes y un margen alrededor */}
         {coarse && (
@@ -97,27 +118,36 @@ export default function Board({
         )}
       </group>
 
-      {/* globo flotante: tamaño fijo en pantalla; el rebote es solo CSS (el canvas no se redibuja) */}
-      <Html position={[0, PIN_Y, 0]} center zIndexRange={[20, 0]} wrapperClass="pin-wrap" calculatePosition={pinPosition} portal={pinLayer as React.RefObject<HTMLElement>}>
-        <button
-          type="button"
-          className="pin"
-          style={{ "--i": idx } as React.CSSProperties}
-          // el globo vive dentro del contenedor del canvas: sin esto, el clic también le llega al
-          // letrero (u otro objeto) que está detrás
-          onPointerDown={(e) => e.stopPropagation()}
-          onPointerUp={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen();
-          }}
-          tabIndex={-1} // con teclado se usa la barra de navegación
+      {/* globo de diálogo, solo en el letrero del hoyo activo: tamaño fijo en pantalla; flota solo con CSS */}
+      {active && (
+        <Html
+          position={[0, BUBBLE_Y, 0]}
+          zIndexRange={[20, 0]}
+          wrapperClass="bubble-wrap"
+          calculatePosition={bubblePosition}
+          portal={bubbleLayer as React.RefObject<HTMLElement>}
         >
-          <span className="pin-badge">{section.hole}</span>
-          <span className="pin-label">{section.name}</span>
-        </button>
-        <span className="pin-shadow" style={{ "--i": idx } as React.CSSProperties} aria-hidden="true" />
-      </Html>
+          <div ref={bubbleAnchor} className="bubble-anchor" data-side="above">
+            <button
+              type="button"
+              className="bubble"
+              // el globo vive junto al canvas: que el clic no le llegue también a lo que está detrás
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen();
+              }}
+              tabIndex={-1} // con teclado se usa la barra de navegación
+            >
+              {coarse ? PARQUE.bubbleTouch : PARQUE.bubble}
+              <span className="bubble-arrow" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }

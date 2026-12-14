@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { LOGO, SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
+import { LOGO, PARQUE, SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
 import { rememberUtm } from "@/lib/lead-client";
 import { navState } from "@/lib/viewport";
 import type { Mode, SimState } from "@/components/park/sim";
@@ -146,7 +146,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     },
     [router],
   );
-  const onWater = useCallback(() => flash("Al agua. La bola regresa a donde estaba."), [flash]);
+  const onWater = useCallback(() => flash(PARQUE.water), [flash]);
   const onShot = useCallback(() => setShots((n) => n + 1), []);
 
   // Esc cierra el menú (el modal maneja su propio Esc)
@@ -168,21 +168,22 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           onWater={onWater}
           onShot={onShot}
           onReady={onParkReady}
+          activeHole={hole}
         />
       )}
       {/* pantalla de carga ligera (solo HTML y CSS) mientras llega el 3D */}
       <div className={`park-loader${parkReady ? " is-done" : ""}`} aria-hidden="true">
         <img className="park-loader-logo" src={LOGO} alt="" width={240} height={54} />
         <span className="park-loader-bar" />
-        <span className="park-loader-text">Abriendo el parque…</span>
+        <span className="park-loader-text">{PARQUE.loading}</span>
       </div>
 
       <NavBar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 
       {mode === "play" && shots === 0 && !menuOpen && (
         <p className="hint">
-          Arrastra hacia atrás y suelta para tirar.
-          <span>Toca un letrero para ver su sección.</span>
+          {PARQUE.hint}
+          <span>{PARQUE.hint2}</span>
         </p>
       )}
       {toast && (

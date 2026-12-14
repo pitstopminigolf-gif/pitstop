@@ -117,98 +117,83 @@ img {
   color: var(--text-muted);
 }
 
-/* globos sobre los letreros (drei Html): tamaño fijo en pantalla, rebote solo con CSS */
-.pin-layer {
+/* globo de diálogo sobre el letrero del hoyo activo (drei Html): tamaño fijo en pantalla,
+   flota solo con CSS (el canvas no se redibuja) */
+.bubble-layer {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
 }
-.pin-layer .pin {
-  pointer-events: auto;
+/* la colita queda justo en el punto de anclaje */
+.bubble-anchor {
+  transform: translate(-50%, -100%);
+  animation: fade-in var(--dur-bubble-in) var(--ease-out) both;
 }
-.pin-wrap > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.pin {
+.bubble {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0;
+  margin-bottom: var(--bubble-tail);
+  padding: var(--bubble-pad-y) var(--bubble-pad-x);
   border: 0;
-  background: none;
-  color: var(--text);
-  animation: bob var(--dur-bob) var(--ease-bob) infinite;
-  animation-delay: calc(var(--i) * var(--bob-stagger));
-}
-.pin-badge {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--pin);
-  height: var(--pin);
   border-radius: var(--radius-pill);
-  background: var(--red-500);
-  color: var(--cream);
-  font-family: var(--font-display);
-  font-size: var(--fs-h2);
-  line-height: 1;
+  background: var(--cream);
+  color: var(--text);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
   box-shadow: var(--shadow-md);
+  pointer-events: auto;
+  animation: float var(--dur-float) var(--ease-float) infinite;
 }
-/* punta hacia abajo */
-.pin-badge::after {
+.bubble::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: calc(100% - var(--space-1) / 2);
-  border: var(--pin-tip) solid transparent;
-  border-top-color: var(--red-500);
+  top: 100%;
+  border: var(--bubble-tail) solid transparent;
+  border-top-color: var(--cream);
   border-bottom-width: 0;
   transform: translateX(-50%);
 }
-.pin-label {
-  display: flex;
-  align-items: center;
-  height: var(--pin-label-h);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--cream);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  white-space: nowrap;
-  box-shadow: var(--shadow-sm);
-}
-.pin:hover .pin-label {
+.bubble:hover {
   background: var(--cream-200);
 }
-/* sombra en el piso: se encoge cuando el globo sube */
-.pin-shadow {
-  display: block;
-  width: var(--pin);
-  height: var(--space-2);
-  margin-top: var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--overlay);
-  filter: blur(var(--pin-shadow-blur));
-  animation: bob-shadow var(--dur-bob) var(--ease-bob) infinite;
-  animation-delay: calc(var(--i) * var(--bob-stagger));
+.bubble:hover::after {
+  border-top-color: var(--cream-200);
 }
-@keyframes bob {
+/* debajo del letrero: el globo baja y la colita apunta hacia arriba */
+.bubble-anchor[data-side="below"] {
+  transform: translate(-50%, 0);
+}
+.bubble-anchor[data-side="below"] .bubble {
+  margin: var(--bubble-tail) 0 0;
+}
+.bubble-anchor[data-side="below"] .bubble::after {
+  top: auto;
+  bottom: 100%;
+  border-top-width: 0;
+  border-bottom-width: var(--bubble-tail);
+  border-bottom-color: var(--cream);
+}
+.bubble-anchor[data-side="below"] .bubble:hover::after {
+  border-bottom-color: var(--cream-200);
+}
+.bubble-arrow {
+  color: var(--red-500);
+  font-weight: var(--fw-bold);
+}
+@keyframes float {
   50% {
-    transform: translateY(var(--bob-y));
+    transform: translateY(var(--float-y));
   }
 }
-@keyframes bob-shadow {
-  50% {
-    transform: scale(0.75);
-    opacity: 0.5;
-  }
-}
-/* con un modal abierto no hay globos (drei pone display en línea: hace falta !important) */
-[data-modal] .pin-wrap {
+/* con un modal abierto no hay globo (drei pone display en línea: hace falta !important) */
+[data-modal] .bubble-wrap {
   display: none !important;
 }
 
@@ -542,6 +527,13 @@ img {
   flex: 1;
   min-width: 0;
 }
+.modal-eyebrow {
+  margin: 0 0 var(--eyebrow-gap);
+  color: var(--red-700);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-bold);
+}
 .modal-head h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -556,6 +548,7 @@ img {
   outline: none;
 }
 .modal-intro {
+  max-width: var(--intro-measure);
   margin: var(--space-2) 0 0;
   color: var(--text-muted);
 }
@@ -676,6 +669,14 @@ img {
 .cards p {
   margin: 0;
 }
+/* tarjeta con su botón (paquetes de eventos) */
+.card-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
 
 /* tarjetas de datos */
 .facts {
@@ -705,13 +706,10 @@ img {
 }
 
 /* tabla de precios en tarjeta */
-.modal-body .price-table h2 {
-  margin: 0 0 var(--space-2);
-}
-.price-table dl {
+.price-table {
   margin: 0;
 }
-.price-table dl div {
+.price-table div {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -719,8 +717,20 @@ img {
   padding: var(--space-3) 0;
   border-top: var(--border-w) solid var(--line);
 }
+.price-table div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.price-table div:last-child {
+  padding-bottom: 0;
+}
 .price-table dt {
   color: var(--text-muted);
+}
+.price-note {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
 }
 .price-table dd {
   margin: 0;
@@ -907,6 +917,12 @@ img {
     transform: rotate(1turn);
   }
 }
+.form-error {
+  margin: 0;
+  color: var(--error);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
 .form-status {
   margin: 0;
   font-weight: var(--fw-bold);
@@ -1009,7 +1025,10 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+}
+.fab-intro {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--text-muted);
 }
 .fab-pop h2 {
   margin: 0;
@@ -1078,8 +1097,7 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
-  .pin,
-  .pin-shadow {
+  .bubble {
     animation: none;
   }
 }

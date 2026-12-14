@@ -107,6 +107,7 @@ export default function Park({
   onWater,
   onShot,
   onReady,
+  activeHole,
 }: {
   sim: React.RefObject<SimState>;
   onSection: (i: number) => void;
@@ -115,9 +116,10 @@ export default function Park({
   onWater: () => void;
   onShot: () => void;
   onReady: () => void;
+  activeHole: number; // hoyo donde está la bola: su letrero lleva el globo
 }) {
   const [fontsReady, setFontsReady] = useState(false);
-  const pinLayer = useRef<HTMLDivElement>(null);
+  const bubbleLayer = useRef<HTMLDivElement>(null);
   const [coarse] = useState(isCoarse);
   const levels = useMemo(() => qualityLevels(coarse), [coarse]);
   const [level, setLevel] = useState(0);
@@ -137,8 +139,8 @@ export default function Park({
 
   return (
     <div className="park" aria-hidden="true">
-      {/* capa de los globos de los letreros: fija desde el principio, así drei no la cambia al conectar el canvas */}
-      <div ref={pinLayer} className="pin-layer" />
+      {/* capa del globo del letrero: fija desde el principio, así drei no la cambia al conectar el canvas */}
+      <div ref={bubbleLayer} className="bubble-layer" />
       <Canvas
         frameloop="demand"
         shadows={{ type: coarse ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap }}
@@ -160,7 +162,7 @@ export default function Park({
           <Green key={i} idx={i} sim={sim} onFlag={onSection} coarse={coarse} />
         ))}
         {SECTIONS.map((s, i) => (
-          <Board key={s.id} idx={i} section={s} fontsReady={fontsReady} onOpen={() => onSection(i)} coarse={coarse} pinLayer={pinLayer} />
+          <Board key={s.id} idx={i} section={s} fontsReady={fontsReady} onOpen={() => onSection(i)} coarse={coarse} active={i === activeHole} bubbleLayer={bubbleLayer} />
         ))}
         <Garage onClick={() => onSection(SECTIONS.length - 1)} />
         <Decor trees={coarse ? 22 : 46} />
