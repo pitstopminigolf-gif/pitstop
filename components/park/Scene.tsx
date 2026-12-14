@@ -6,7 +6,8 @@ import { useThree } from "@react-three/fiber";
 import { Sky } from "@react-three/drei";
 import { Instanced, mat4 } from "./instancing";
 import { GARAGE } from "@/lib/world";
-import { FONTS, LIGHT, PARK } from "@/lib/brand-tokens";
+import { LIGHT, PARK } from "@/lib/brand-tokens";
+import { LOGO, LOGO_RATIO } from "@/content/sections";
 import { asphaltTexture, kerbTexture, signTexture } from "@/lib/textures";
 
 /** Generador pseudoaleatorio estable para que la decoración no cambie entre visitas. */
@@ -73,27 +74,52 @@ export function Environment({ shadowSize, shadows }: { shadowSize: number; shado
   );
 }
 
-export function Garage({ fontsReady, onClick }: { fontsReady: boolean; onClick: () => void }) {
+// letrero del taller: el logo oficial rasterizado sobre crema (2048 px de ancho), sin redibujarlo
+const SIGN_W = 15.6, SIGN_H = 2.9; // medidas de la cara del letrero, en metros
+const SIGN_PX = 2048;
+
+export function Garage({ onClick }: { onClick: () => void }) {
+  const invalidate = useThree((s) => s.invalidate);
   const sign = useMemo(
     () =>
-      signTexture(`garage-${fontsReady}`, 2048, 512, (c, w, h) => {
+      signTexture("garage", SIGN_PX, Math.round((SIGN_PX * SIGN_H) / SIGN_W), (c, w, h) => {
         c.fillStyle = PARK.garageSign;
         c.fillRect(0, 0, w, h);
-        c.fillStyle = PARK.garageSignText;
-        c.font = `400 300px ${FONTS.display}`;
-        c.textBaseline = "middle";
-        c.textAlign = "center";
-        c.fillText("PIT STOP", w / 2, h / 2 - 20);
-        c.font = `400 84px ${FONTS.display}`;
-        c.fillText("MINI GOLF", w / 2, h - 66);
-        for (let x = 0; x < w; x += 64) {
-          c.fillStyle = (x / 64) % 2 ? PARK.kerbCream : PARK.kerbRed;
-          c.fillRect(x, 0, 64, 26);
-          c.fillRect(x, h - 26, 64, 26);
-        }
       }),
-    [fontsReady],
+    [],
   );
+  useEffect(() => {
+    let alive = true;
+    let url = "";
+    const cv = sign.image as HTMLCanvasElement;
+    // el logo ocupa el 78 % del alto, centrado, con su proporción original
+    const lh = Math.round(cv.height * 0.78);
+    const lw = Math.round(lh * LOGO_RATIO);
+    // se le da al SVG su tamaño final (sin tocar los trazos) para que el navegador lo rasterice
+    // nítido; Firefox no dibuja en canvas un SVG que no trae width/height
+    fetch(LOGO)
+      .then((r) => r.text())
+      .then((svg) => {
+        if (!alive) return;
+        url = URL.createObjectURL(new Blob([svg.replace("<svg ", `<svg width="${lw}" height="${lh}" `)], { type: "image/svg+xml" }));
+        const img = new Image();
+        img.onload = () => {
+          if (!alive) return;
+          const c = cv.getContext("2d")!;
+          c.fillStyle = PARK.garageSign;
+          c.fillRect(0, 0, cv.width, cv.height);
+          c.drawImage(img, (cv.width - lw) / 2, (cv.height - lh) / 2, lw, lh);
+          sign.needsUpdate = true;
+          invalidate();
+        };
+        img.src = url;
+      })
+      .catch(() => {}); // sin logo, el letrero se queda crema
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [sign, invalidate]);
   const door = useMemo(() => {
     const t = kerbTexture().clone();
     t.needsUpdate = true;
@@ -128,7 +154,7 @@ export function Garage({ fontsReady, onClick }: { fontsReady: boolean; onClick: 
         <meshStandardMaterial color={PARK.garageRoof} />
       </mesh>
       <mesh position={[0, H + 1.9, D / 2 + 0.36]}>
-        <planeGeometry args={[W - 2.4, 2.9]} />
+        <planeGeometry args={[SIGN_W, SIGN_H]} />
         <meshStandardMaterial map={sign} emissive={LIGHT.signGlow} emissiveMap={sign} emissiveIntensity={0.35} />
       </mesh>
       {/* tres cortinas de pits */}

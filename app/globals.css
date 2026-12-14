@@ -3,7 +3,8 @@
 
 /* medidas de la interfaz (estructura, no estilo); compartidas con lib/viewport.ts */
 :root {
-  --nav-h: 64px;
+  --nav-h: var(--header-h);
+  --logo-h: 44px;
   --panel-w: 440px;
   --panel-gap: var(--space-3);
   --hit: 44px; /* área mínima de toque */
@@ -12,25 +13,26 @@
   /* la hoja crece con su contenido hasta 75dvh, pero deja arriba el alto que necesita el letrero
      (8 × 5 m, ~0.68 del ancho de la pantalla) para verse completo; nunca menos de 45dvh */
   --sheet-max: max(45dvh, min(75dvh, calc(100dvh - var(--nav-total) - 68vw)));
-  /* la barra crece con el notch */
+  /* el header crece con el notch; el parque empieza debajo */
   --nav-total: calc(var(--nav-h) + env(safe-area-inset-top));
   /* piano de pista rojo y crema */
   --kerb-strip: repeating-linear-gradient(90deg, var(--red-500) 0 20px, var(--cream) 20px 40px);
   /* transparencias derivadas de los tokens */
   --on-dark-soft: color-mix(in srgb, var(--cream) 12%, transparent);
   --on-dark-hover: color-mix(in srgb, var(--cream) 22%, transparent);
-  --on-dark-line: color-mix(in srgb, var(--cream) 16%, transparent);
   --on-light-soft: color-mix(in srgb, var(--black) 8%, transparent);
 }
 @media (max-width: 759.98px) {
   :root {
-    --nav-h: 56px;
+    --nav-h: var(--header-h-sm);
+    --logo-h: 36px;
   }
 }
 /* celular horizontal (bajito): barra más baja y panel lateral angosto en vez de hoja */
 @media (max-height: 500px) {
   :root {
-    --nav-h: 50px;
+    --nav-h: var(--header-h-sm);
+    --logo-h: 36px;
     --panel-w: min(360px, 46vw);
     --panel-gap: var(--space-2);
   }
@@ -79,7 +81,6 @@ button {
 
 /* títulos de display: Passion One, siempre en mayúsculas */
 .display,
-.mark,
 .panel-num,
 .panel-name,
 .panel-scroll h1,
@@ -96,7 +97,7 @@ button {
 /* el parque no hace scroll, zoom ni rebote: todos los gestos son del juego */
 .park {
   position: fixed;
-  inset: 0;
+  inset: var(--nav-total) 0 0;
   touch-action: none;
   overscroll-behavior: none;
   user-select: none;
@@ -117,8 +118,8 @@ button {
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  padding-top: var(--nav-total);
-  background: linear-gradient(var(--cream), var(--cream-200) 60%, var(--green-300));
+  top: var(--nav-total);
+  background: var(--bg);
   transition: opacity var(--dur-sheet) var(--ease-out), visibility 0s var(--dur-sheet);
   pointer-events: none;
 }
@@ -126,9 +127,15 @@ button {
   opacity: 0;
   visibility: hidden;
 }
-.park-loader .mark {
-  font-size: var(--fs-h1);
-  padding: var(--space-2) var(--space-4) var(--space-3);
+.park-loader-logo {
+  display: block;
+  width: 240px;
+  height: auto;
+}
+@media (max-width: 759.98px) {
+  .park-loader-logo {
+    width: 180px;
+  }
 }
 .park-loader-bar {
   width: 160px;
@@ -206,8 +213,9 @@ button {
   align-items: center;
   gap: var(--space-4);
   padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
-  background: var(--surface-dark);
-  color: var(--text-on-dark);
+  background: var(--bg);
+  color: var(--text);
+  border-bottom: var(--border-w) solid var(--black);
   z-index: 40;
 }
 .nav-logo {
@@ -216,15 +224,11 @@ button {
   text-decoration: none;
   flex-shrink: 0;
 }
-/* wordmark provisional: crema sobre rojo, Passion One */
-.mark {
-  font-size: var(--fs-h2);
-  font-weight: var(--fw-bold);
-  color: var(--cta-text);
-  background: var(--cta-bg);
-  padding: var(--space-1) var(--space-3) var(--space-2);
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
+/* logo oficial: sin recolorear ni estirar (alto fijo, ancho automático) */
+.nav-logo img {
+  display: block;
+  height: var(--logo-h);
+  width: auto;
 }
 .nav-main {
   flex: 1;
@@ -244,17 +248,18 @@ button {
   min-height: var(--hit);
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
-  color: var(--text-on-dark);
+  color: var(--text);
   font-weight: var(--fw-bold);
   font-size: var(--fs-body);
   text-decoration: none;
   white-space: nowrap;
 }
 .nav-links a:hover {
-  background: var(--on-dark-soft);
+  background: var(--on-light-soft);
 }
 .nav-links a[aria-current="page"] {
-  box-shadow: inset 0 calc(var(--space-1) * -1) 0 var(--red-500);
+  color: var(--green-700);
+  box-shadow: inset 0 -3px 0 var(--red-500);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 .nav-actions {
@@ -278,11 +283,11 @@ button {
   height: var(--hit);
   border-radius: var(--radius-pill);
   border: 0;
-  background: var(--on-dark-soft);
-  color: var(--text-on-dark);
+  background: var(--on-light-soft);
+  color: var(--text);
 }
 .icon-btn:hover {
-  background: var(--on-dark-hover);
+  background: color-mix(in srgb, var(--black) 14%, transparent);
 }
 .icon-btn svg,
 .panel-close svg,
@@ -310,9 +315,7 @@ button {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
-  background: var(--surface-dark);
-  border-top: var(--space-2) solid;
-  border-image: var(--kerb-strip) 8;
+  background: var(--bg);
 }
 .mobile-menu[hidden] {
   display: none;
@@ -327,20 +330,53 @@ button {
   align-items: center;
   min-height: var(--space-8);
   padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--on-dark-line);
-  color: var(--text-on-dark);
+  border-bottom: 1px solid var(--separator);
+  color: var(--text);
   font-size: var(--fs-h2);
   text-decoration: none;
 }
+.menu-sound {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-lg);
+  margin-top: var(--space-5);
+  padding: 0 var(--space-4);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-bold);
+}
+.menu-sound svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 759.98px) {
+  .nav-sound {
+    display: none;
+  }
+  .menu-sound {
+    display: inline-flex;
+  }
+}
 .mobile-links a[aria-current="page"] {
-  color: var(--red-500);
+  color: var(--green-700);
+  text-decoration: underline 3px var(--red-500);
+  text-underline-offset: 6px;
 }
 
 @media (max-width: 999.98px) {
   .nav-main {
     display: none;
   }
-  .nav-actions {
+  .nav-main + .nav-actions {
     margin-left: auto;
   }
   .nav-burger {
@@ -352,17 +388,13 @@ button {
     display: none;
   }
 }
-/* celulares angostos (320–379px): logo y botón más compactos para que quepa el menú;
+/* celulares angostos (320–379px): solo el ícono del logo (ver NavBar) y botón más compacto;
    el botón conserva sus 18px en bold (regla de contraste del rojo) */
 @media (max-width: 379.98px) {
   .nav {
     gap: var(--space-2);
     padding-left: max(var(--space-3), env(safe-area-inset-left));
     padding-right: max(var(--space-3), env(safe-area-inset-right));
-  }
-  .nav .mark {
-    font-size: var(--fs-h3);
-    padding: var(--space-1) var(--space-2) var(--space-2);
   }
   .nav-cta {
     padding: var(--space-2) var(--space-2);
@@ -774,8 +806,21 @@ button {
   overflow: hidden;
 }
 
+.panel-foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--separator);
+}
+.panel-foot img {
+  display: block;
+  height: 28px;
+  width: auto;
+}
 .panel-legal {
-  margin-top: var(--space-5);
+  margin: 0;
   font-size: var(--fs-small);
   line-height: var(--lh-small);
   text-align: center;

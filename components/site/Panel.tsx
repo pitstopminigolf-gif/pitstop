@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
+import { LOGO, SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
 import { SHEET_QUERY, wakePark } from "@/lib/viewport";
 import { usePark } from "./SiteShell";
 
@@ -141,11 +141,14 @@ export default function Panel({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {page?.id !== "aviso-de-privacidad" && (
-          <p className="panel-legal">
-            <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
-          </p>
-        )}
+        <footer className="panel-foot">
+          <img src={LOGO} alt="Pit Stop Mini Golf" width={126} height={28} loading="lazy" />
+          {page?.id !== "aviso-de-privacidad" && (
+            <p className="panel-legal">
+              <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
+            </p>
+          )}
+        </footer>
       </div>
     </main>
   );

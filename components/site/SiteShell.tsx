@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { BRAND, SECTIONS, isPanelPath, pageOf, sectionIndexOf } from "@/content/sections";
+import { LOGO, SECTIONS, isPanelPath, pageOf, sectionIndexOf } from "@/content/sections";
 import { rememberUtm } from "@/lib/lead-client";
 import type { Mode, SimState } from "@/components/park/sim";
 import NavBar from "./NavBar";
@@ -182,7 +182,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       )}
       {/* pantalla de carga ligera (solo HTML y CSS) mientras llega el 3D */}
       <div className={`park-loader${parkReady ? " is-done" : ""}`} aria-hidden="true">
-        <span className="mark">{BRAND.name}</span>
+        <img className="park-loader-logo" src={LOGO} alt="" width={240} height={54} />
         <span className="park-loader-bar" />
         <span className="park-loader-text">Abriendo el parque…</span>
       </div>

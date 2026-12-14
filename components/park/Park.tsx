@@ -154,7 +154,7 @@ export default function Park({
         {SECTIONS.map((s, i) => (
           <Board key={s.id} idx={i} section={s} fontsReady={fontsReady} onOpen={() => onSection(i)} coarse={coarse} />
         ))}
-        <Garage fontsReady={fontsReady} onClick={() => onSection(SECTIONS.length - 1)} />
+        <Garage onClick={() => onSection(SECTIONS.length - 1)} />
         <Decor trees={coarse ? 22 : 46} />
         <Player sim={sim} onIntroDone={onIntroDone} onSunk={onSunk} onWater={onWater} onShot={onShot} />
       </Canvas>

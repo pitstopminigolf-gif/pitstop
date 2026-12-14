@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: PALETTE.black, // igual que la barra superior
+  themeColor: PALETTE.cream, // igual que el header
   width: "device-width",
   initialScale: 1,
   // el sitio ocupa toda la pantalla (notch, barra de gestos); el CSS respeta las áreas seguras

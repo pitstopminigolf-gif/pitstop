@@ -76,8 +76,7 @@ export const PARK = {
   // taller
   garageWall: P.cream200,
   garageRoof: P.black,
-  garageSign: P.green500,
-  garageSignText: P.cream,
+  garageSign: P.cream, // fondo del logo en el letrero del taller
   curtain: CONCRETE,
   curtainRib: P.black, // con opacidad 0.18
   // decoración

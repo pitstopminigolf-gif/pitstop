@@ -3,6 +3,12 @@
 
 export type Fact = { label: string; value: string };
 
+/** Logo oficial (lockup horizontal) y su ícono, recortado del mismo SVG con otro viewBox. No se redibujan. */
+export const LOGO = "/assets/brand/logo-header.svg";
+export const LOGO_ICON = "/assets/brand/logo-icon.svg";
+/** Proporción ancho / alto del logo, según su viewBox (1590.88 × 355.64) */
+export const LOGO_RATIO = 1590.88 / 355.64;
+
 export const BRAND = {
   name: "Pit Stop",
   tagline: "Mini Golf",
