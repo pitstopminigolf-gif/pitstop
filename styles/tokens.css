@@ -1,8 +1,9 @@
-/* Sistema de diseño de Pit Stop Mini Golf.
-   Este archivo y lib/brand-tokens.ts (para el 3D) son los únicos con colores escritos a mano.
+/* Sistema de diseño de Pit Stop Mini Golf (v2: interfaz compacta).
+   Este archivo y lib/brand-tokens.ts (para el 3D) son los únicos con valores escritos a mano:
+   colores, tamaños de letra, medidas, radios, sombras y tiempos.
 
    Reglas de contraste:
-   - Rojo sobre crema o crema sobre rojo: solo bold de 18px o más (botones, títulos).
+   - Crema sobre rojo: el CTA usa --red-600 (4.59:1, pasa AA desde 15px).
      Texto pequeño en rojo → --red-700.
    - Crema sobre verde: solo títulos en Passion One de 24px o más. Texto corrido sobre verde → negro. */
 
@@ -16,9 +17,11 @@
   /* ---------- color: derivados ---------- */
   --green-700: #4f6235;
   --green-300: #8fa868;
+  --red-600: #d42500;
   --red-700: #b82000;
   --cream-200: #e9e6cf;
-  --ink-muted: rgba(0, 0, 0, 0.68);
+  --ink-muted: rgba(0, 0, 0, 0.62);
+  --line: rgba(0, 0, 0, 0.12);
 
   /* ---------- color: semánticos ---------- */
   --bg: var(--cream);
@@ -30,60 +33,121 @@
   --text-on-dark: var(--cream);
   --accent: var(--green-500);
   --link: var(--green-700);
-  --cta-bg: var(--red-500);
+  --cta-bg: var(--red-600);
   --cta-text: var(--cream);
   --cta-hover: var(--red-700);
   --error: var(--red-700);
   --success: var(--green-700);
-  --overlay: rgba(0, 0, 0, 0.55);
-  --border: rgba(0, 0, 0, 0.85); /* inputs */
-  --separator: var(--cream-200);
+  --overlay: rgba(0, 0, 0, 0.35);
+  --overlay-blur: 4px;
+  --border: var(--line);
+  --border-w: 1px;
+  --hover-soft: rgba(0, 0, 0, 0.06);
   --focus-color: var(--red-500);
-  --focus-width: 3px;
+  --focus-width: 2px;
   --focus-offset: 2px;
 
   /* ---------- tipografía ---------- */
   --font-display: "Passion One", "Arial Black", sans-serif;
   --font-text: "Open Sauce Sans", system-ui, sans-serif;
-  --fs-display: clamp(44px, 7vw, 80px);
-  --fs-h1: clamp(36px, 5vw, 56px);
-  --fs-h2: clamp(28px, 3.6vw, 40px);
-  --fs-h3: 22px;
-  --lh-h3: 1.25;
-  --fs-body: 17px;
-  --lh-body: 1.55;
-  --fs-small: 14px;
-  --lh-small: 1.45;
-  --fs-button: 18px;
-  --lh-display: 0.95;
+  --fs-display: clamp(32px, 4vw, 48px);
+  --lh-display: 1;
+  --fs-h1: clamp(26px, 2.6vw, 34px);
+  --lh-h1: 1;
   --ls-display: 0.01em;
+  --fs-h2: 20px;
+  --lh-h2: 1.25;
+  --fs-body: 15px;
+  --lh-body: 1.55;
+  --fs-small: 13px;
+  --lh-small: 1.45;
+  --fs-nav: 15px;
+  --fs-button: 15px;
+  --fs-input: 16px; /* mínimo de iOS para no hacer zoom */
+  --fs-menu: 20px;
   --fw-regular: 400;
+  --fw-medium: 500;
   --fw-bold: 700;
 
-  /* ---------- espacio ---------- */
+  /* ---------- espacio (base 4) ---------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
 
   /* ---------- forma ---------- */
-  --radius-sm: 6px;
-  --radius-md: 14px;
-  --radius-pill: 999px;
-  --border-w: 2px;
-  --shadow-press: 0 4px 0 rgba(0, 0, 0, 0.18);
-  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.18);
+  --radius-pill: 999px; /* todos los botones, chips y el botón de WhatsApp */
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
 
-  /* ---------- header ---------- */
-  --header-h: 64px; /* escritorio */
-  --header-h-sm: 56px; /* celular */
+  /* piano de pista rojo y crema (pantalla de carga) */
+  --kerb-strip: repeating-linear-gradient(90deg, var(--red-500) 0 20px, var(--cream) 20px 40px);
+  --kerb-period: 40px;
+
+  /* ---------- sombras ---------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+
+  /* ---------- medidas ---------- */
+  --header-h: 60px;
+  --header-h-sm: 54px;
+  --logo-h: 40px;
+  --logo-h-sm: 32px;
+  --logo-foot-h: 24px;
+  --btn-h: 40px;
+  --btn-h-sm: 38px; /* CTA del header */
+  --btn-pad-x: 18px;
+  --input-h: 44px;
+  --input-pad-x: 14px;
+  --hit: 44px; /* área táctil mínima en celular */
+  --icon-btn: 40px;
+  --icon: 18px;
+  --menu-row: 52px;
+  --fab-h: 44px;
+  --fab-size-sm: 52px;
+  --pin: 36px;
+  --pin-tip: 6px;
+  --check: 20px;
+  --spinner: 16px;
+  --icon-wa: 22px;
+  --pin-label-h: 28px;
+  --loader-logo: 240px;
+  --loader-logo-sm: 180px;
+  --loader-bar-w: 160px;
+  --loader-bar-h: 8px;
+  --textarea-lines-max: 4;
+  --lh-input: 1.4;
+  --underline-w: 2px; /* subrayado de links del header: rojo, separado 6px */
+  --underline-offset: 6px;
+  --stroke-w: 2px; /* íconos y spinner */
+  --fact-min: 140px;
+  --sheet-max: 85dvh; /* hoja chica del formulario de WhatsApp en celular */
+  --pin-shadow-blur: 2px;
+
+  /* modal de sección */
+  --modal-w: min(1100px, 92vw);
+  --modal-h: min(86vh, 900px);
+  --modal-pad-x: 32px;
+  --modal-pad-top: 28px;
+  --modal-aside: 340px;
+  --modal-gap: 40px;
+  --measure: 70ch; /* ancho de lectura del aviso de privacidad */
+  --popover-w: 340px;
 
   /* ---------- movimiento ---------- */
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-bob: ease-in-out;
   --dur-fast: 160ms;
-  --dur-sheet: 420ms;
+  --dur-spin: 700ms;
+  --delay-hint: 400ms;
+  --dur-modal: 380ms;
+  --dur-bob: 2.4s;
+  --bob-y: -6px;
+  --bob-stagger: 0.3s;
 }

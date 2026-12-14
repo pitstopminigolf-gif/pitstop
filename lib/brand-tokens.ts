@@ -26,7 +26,7 @@ export const FONTS = {
 
 const P = PALETTE;
 const CONCRETE = "#CFCAB8";
-const SUN = "#FFE9C7";
+const SUN = "#FFF6EA"; // casi blanco: con tone mapping Neutral, un sol cálido apaga el verde
 const OLIVE = "#6A8349";
 
 /** Colores del parque. */
@@ -52,7 +52,6 @@ export const PARK = {
   // letreros
   boardBg: P.green500,
   boardTitle: P.cream, // número y nombre, Passion One
-  boardText: P.black, // texto corrido sobre verde
   boardFrame: P.black,
   // turbos
   chevron: P.cream,
@@ -98,11 +97,13 @@ export const PARK = {
 
 /** Luz y cielo: sol cálido y cielo un poco más cálido que el azul por defecto. */
 export const LIGHT = {
+  exposure: 0.96, // tone mapping Neutral; calibrado para que el pasto al sol se vea green-500
   sun: SUN,
-  sunIntensity: 2.4,
-  hemiSky: "#F1EEDD",
+  // calibrado: al sol, el pasto sale green-500 y las bardas red-500 / crema (luz total ≈ 1.25)
+  sunIntensity: 4.6,
+  hemiSky: "#E3ECF5", // un poco frío para compensar el piso del tone mapping en el azul
   hemiGround: P.green700,
-  hemiIntensity: 0.9,
+  hemiIntensity: 1.5,
   fog: "#E4E3D2",
   // parámetros del cielo de drei: más turbidez y menos rayleigh = horizonte más cálido
   sky: { turbidity: 8, rayleigh: 1.1, mieCoefficient: 0.008, mieDirectionalG: 0.86 },

@@ -7,8 +7,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { LOGO, SECTIONS, isPanelPath, pageOf, sectionIndexOf } from "@/content/sections";
+import { LOGO, SECTIONS, pageOf, sectionIndexOf } from "@/content/sections";
 import { rememberUtm } from "@/lib/lead-client";
+import { navState } from "@/lib/viewport";
 import type { Mode, SimState } from "@/components/park/sim";
 import NavBar from "./NavBar";
 import { WhatsAppFab } from "./forms";
@@ -38,9 +39,8 @@ const freshSim = (): SimState => ({
 
 type ParkCtx = {
   hole: number; // hoyo donde está la bola
-  sunk: number | null; // hoyo recién embocado (su panel está abierto)
-  playHole: (i: number) => void; // pone la bola en el tee de ese hoyo y vuelve a "/"
-  closePanel: () => void;
+  sunk: number | null; // hoyo recién embocado (su modal está abierto)
+  placeAtTee: (i: number) => void; // pone la bola en el tee de ese hoyo
 };
 
 const Ctx = createContext<ParkCtx | null>(null);
@@ -51,7 +51,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const section = sectionIndexOf(pathname);
   const isPage = !!pageOf(pathname);
-  const panelOpen = section >= 0 || isPage;
+  const modalOpen = section >= 0 || isPage;
 
   const sim = useRef<SimState>(freshSim());
   const [mode, setModeState] = useState<Mode>("intro");
@@ -115,7 +115,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     } else if (s.mode === "page") {
       setMode("play");
     } else if (s.mode === "read") {
-      // al cerrar el panel de un hoyo embocado se sigue al siguiente
+      // al cerrar el modal de un hoyo embocado se sigue al siguiente
       if (s.sinking) placeAtTee((s.hole + 1) % HOLES.length);
       setSunk(null);
       setMode("play");
@@ -124,17 +124,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   // utm_* de la URL de llegada: se adjuntan a los leads aunque el visitante navegue
   useEffect(rememberUtm, []);
-
-  const closePanel = useCallback(() => router.push("/"), [router]);
-
-  const playHole = useCallback(
-    (i: number) => {
-      placeAtTee(i);
-      setSunk(null);
-      router.push("/");
-    },
-    [placeAtTee, router],
-  );
+  // ya hidratado: lo que se abra de aquí en adelante llegó navegando dentro del sitio
+  useEffect(() => {
+    navState.inApp = true;
+  }, []);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -156,19 +149,16 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const onWater = useCallback(() => flash("Al agua. La bola regresa a donde estaba."), [flash]);
   const onShot = useCallback(() => setShots((n) => n + 1), []);
 
-  // Esc: primero cierra el menú; si no, cierra el panel y vuelve a la bola
+  // Esc cierra el menú (el modal maneja su propio Esc)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (menuOpen) setMenuOpen(false);
-      else if (isPanelPath(window.location.pathname)) closePanel();
-    };
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen, closePanel]);
+  }, [menuOpen]);
 
   return (
-    <Ctx.Provider value={{ hole, sunk, playHole, closePanel }}>
+    <Ctx.Provider value={{ hole, sunk, placeAtTee }}>
       {parkOn && (
         <Park
           sim={sim}
@@ -192,7 +182,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       {mode === "play" && shots === 0 && !menuOpen && (
         <p className="hint">
           Arrastra hacia atrás y suelta para tirar.
-          <span>Toca una bandera o un letrero para ir a esa parte del parque.</span>
+          <span>Toca un letrero para ver su sección.</span>
         </p>
       )}
       {toast && (
@@ -203,7 +193,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
       {children}
 
-      <WhatsAppFab withPanel={panelOpen} hidden={menuOpen} />
+      <WhatsAppFab hidden={menuOpen || modalOpen} />
     </Ctx.Provider>
   );
 }

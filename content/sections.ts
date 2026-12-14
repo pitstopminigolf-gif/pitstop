@@ -32,9 +32,10 @@ export type Section = {
   id: SectionId;
   href: `/${SectionId}`;
   hole: number; // número del green en el parque (1 a 5)
-  name: string; // nombre corto: letrero del green
+  name: string; // nombre corto: letrero del green y su globo
   navLabel: string; // texto en la barra de navegación
-  title: string; // titular de la página y del letrero
+  title: string; // título del modal (claro, sin juegos de palabras)
+  intro?: string; // una línea debajo del título
   metaTitle: string;
   metaDescription: string;
 };
@@ -46,7 +47,8 @@ export const SECTIONS: Section[] = [
     hole: 1,
     name: "Nosotros",
     navLabel: "Nosotros",
-    title: "Haz una parada y juega.",
+    title: "Nosotros",
+    intro: "Minigolf para jugar con amigos, pareja o familia.",
     metaTitle: "Nosotros: minigolf para todas las edades",
     metaDescription: `Pit Stop es un minigolf en ${BRAND.city} para jugar con amigos, pareja o familia: un campo con curvas, rampas y turbos. No necesitas saber jugar.`,
   },
@@ -56,7 +58,8 @@ export const SECTIONS: Section[] = [
     hole: 2,
     name: "Precios",
     navLabel: "Precios y promos",
-    title: "Lo que cuesta una vuelta.",
+    title: "Precios y promociones",
+    intro: "Pagas por persona. El putter y la bola van incluidos.",
     metaTitle: "Precios y promociones",
     metaDescription: `Precios de Pit Stop Mini Golf en ${BRAND.city}: entrada general, niños, revancha y grupos. Putter y bola incluidos. Conoce las promos vigentes.`,
   },
@@ -66,7 +69,8 @@ export const SECTIONS: Section[] = [
     hole: 3,
     name: "Eventos",
     navLabel: "Eventos",
-    title: "Cumpleaños, empresas y torneos.",
+    title: "Eventos",
+    intro: "Cumpleaños, salidas de empresa y torneos.",
     metaTitle: "Eventos: cumpleaños, empresas y torneos",
     metaDescription: `Celebra tu cumpleaños, una salida de equipo o un torneo en Pit Stop Mini Golf, ${BRAND.city}. Apartamos el campo y llevamos el marcador. Cotiza por WhatsApp.`,
   },
@@ -76,7 +80,8 @@ export const SECTIONS: Section[] = [
     hole: 4,
     name: "Galería",
     navLabel: "Galería",
-    title: "Así se ve una vuelta.",
+    title: "Galería",
+    intro: "[Texto corto sobre las fotos]",
     metaTitle: "Galería de fotos",
     metaDescription: `Fotos de Pit Stop Mini Golf en ${BRAND.city}: el campo, los hoyos, cumpleaños y torneos.`,
   },
@@ -86,7 +91,8 @@ export const SECTIONS: Section[] = [
     hole: 5,
     name: "Cómo llegar",
     navLabel: "Cómo llegar",
-    title: "El último hoyo: la entrada.",
+    title: "Cómo llegar",
+    intro: "Ven sin reservar o aparta tu horario para no esperar en fin de semana.",
     metaTitle: "Cómo llegar, dirección y horarios",
     metaDescription: `Dirección, horarios y mapa de Pit Stop Mini Golf en ${BRAND.city}. Ven sin reservar o aparta tu horario por WhatsApp.`,
   },
@@ -97,13 +103,16 @@ export const sectionIndexOf = (path: string) => SECTIONS.findIndex((s) => s.href
 
 // ---------- páginas del panel que no son un green ----------
 
+const AVISO_UPDATED = "[Fecha de última actualización]";
+
 export type PageId = "reservar" | "aviso-de-privacidad";
 
 export type Page = {
   id: PageId;
   href: `/${PageId}`;
-  name: string; // texto en la cabecera del panel
-  title: string; // titular de la página
+  name: string;
+  title: string; // título del modal
+  intro?: string; // una línea debajo del título
   metaTitle: string;
   metaDescription: string;
 };
@@ -113,7 +122,8 @@ export const PAGES: Page[] = [
     id: "reservar",
     href: "/reservar",
     name: "Reservar",
-    title: "Aparta tu vuelta.",
+    title: "Reserva ahora",
+    intro: "Te confirmamos por WhatsApp.",
     metaTitle: "Reservar: aparta tu horario",
     metaDescription: `Reserva tu visita a Pit Stop Mini Golf en ${BRAND.city}: juego libre, cumpleaños, empresas o torneos. Elige fecha, hora y personas y te confirmamos por WhatsApp.`,
   },
@@ -121,7 +131,8 @@ export const PAGES: Page[] = [
     id: "aviso-de-privacidad",
     href: "/aviso-de-privacidad",
     name: "Privacidad",
-    title: "Aviso de privacidad integral",
+    title: "Aviso de privacidad",
+    intro: `Última actualización: ${AVISO_UPDATED}`,
     metaTitle: "Aviso de privacidad",
     metaDescription: `Aviso de privacidad de Pit Stop Mini Golf: qué datos personales recabamos, para qué los usamos y cómo ejercer tus derechos ARCO.`,
   },
@@ -129,15 +140,15 @@ export const PAGES: Page[] = [
 
 export const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
 export const pageOf = (path: string) => PAGES.find((p) => p.href === path);
-/** Rutas que abren el panel sobre el parque (secciones y páginas extra). */
-export const isPanelPath = (path: string) => sectionIndexOf(path) >= 0 || !!pageOf(path);
+/** Rutas que abren el modal sobre el parque (secciones y páginas extra). */
+export const isModalPath = (path: string) => sectionIndexOf(path) >= 0 || !!pageOf(path);
 
 // ---------- contenido de cada página ----------
 
 export const NOSOTROS = {
   body: [
-    "Pit Stop es un minigolf para frenar el día un rato: llegas, tomas tu putter y recorres el campo con tus amigos, tu pareja o tu familia.",
-    "No necesitas saber jugar. Si ya embocaste un hoyo en este sitio, ya sabes lo suficiente.",
+    "Pit Stop es un minigolf para jugar un rato con tus amigos, tu pareja o tu familia: llegas, tomas tu putter y recorres el campo.",
+    "No necesitas saber jugar ni traer nada.",
   ],
   facts: [
     { label: "Hoyos", value: "[18]" },
@@ -148,7 +159,6 @@ export const NOSOTROS = {
     title: "Un campo con curvas, rampas y turbos.",
     body: [
       "Cada hoyo tiene su truco: curvas cerradas, rebotes en las bardas y franjas de turbo que aceleran la bola.",
-      "Los diseñamos para que el primer tiro siempre dé risa y el último siempre dé ganas de repetir.",
     ],
     facts: [
       { label: "Hoyo más difícil", value: "[Nombre del hoyo]" },
@@ -158,11 +168,11 @@ export const NOSOTROS = {
 };
 
 export const PRECIOS = {
-  body: ["Pagas por persona y juegas el recorrido completo. El putter y la bola van incluidos."],
+  body: ["El precio incluye el recorrido completo."],
   prices: [
     { label: "General", value: "[$000]" },
     { label: "Niños", value: "[$000]" },
-    { label: "Revancha (2a vuelta)", value: "[$000]" },
+    { label: "Revancha (segundo recorrido)", value: "[$000]" },
     { label: "Grupo de 6+", value: "[$000 c/u]" },
   ] as Fact[],
   promos: [
@@ -188,7 +198,6 @@ export const EVENTOS = {
 };
 
 export const GALERIA = {
-  body: ["[Texto corto sobre las fotos]"],
   // src: ruta en /public (p. ej. "/galeria/hoyo-1.jpg"). Sin src se muestra un marco vacío.
   photos: [
     { src: "", alt: "[Foto 1: el campo completo]" },
@@ -201,7 +210,7 @@ export const GALERIA = {
 };
 
 export const COMO_LLEGAR = {
-  body: ["Ven sin reservar o aparta tu horario por WhatsApp para no esperar en fin de semana."],
+  reference: "Junto a la pista de go-karts, Santiago, N.L.",
   hours: [
     { label: "Lunes a jueves", value: "[00:00 – 00:00]" },
     { label: "Viernes a domingo", value: "[00:00 – 00:00]" },
@@ -211,8 +220,15 @@ export const COMO_LLEGAR = {
 // ---------- reservas ----------
 
 export const RESERVAR = {
-  body: ["Déjanos tus datos y el horario que buscas. Revisamos disponibilidad y te confirmamos por WhatsApp."],
   visitTypes: ["Juego libre", "Cumpleaños", "Empresa / equipo", "Torneo", "Otro"],
+  // /reservar?tipo=… llega con el tipo de visita ya elegido
+  visitTypeBySlug: {
+    libre: "Juego libre",
+    cumpleanos: "Cumpleaños",
+    empresa: "Empresa / equipo",
+    torneo: "Torneo",
+    otro: "Otro",
+  } as Record<string, string>,
   // [Horarios de ejemplo: ajustar a los horarios reales de reserva]
   times: ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
   minPeople: 1,
@@ -226,5 +242,5 @@ export const AVISO = {
   company: "[Razón social]",
   address: "[Domicilio completo: calle, número, colonia, código postal, municipio, estado]",
   email: "[correo@pitstopminigolf.com]",
-  updated: "[Fecha de última actualización]",
+  updated: AVISO_UPDATED,
 };

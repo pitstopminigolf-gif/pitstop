@@ -7,6 +7,8 @@ import Link from "next/link";
 import { RESERVAR } from "@/content/sections";
 import { HONEYPOT, todayMx, validateLead, type LeadErrors, type LeadType } from "@/lib/lead-schema";
 import { sendLead } from "@/lib/lead-client";
+import { useModal } from "./Modal";
+import { CloseIcon } from "./NavBar";
 
 // ---------- piezas ----------
 
@@ -15,19 +17,21 @@ function Field({
   label,
   optional,
   error,
+  span,
   children,
 }: {
   id: string;
   label: string;
   optional?: boolean;
   error?: string;
+  span?: 4 | 6 | 12; // columnas del grid de 12 en escritorio
   children: React.ReactNode;
 }) {
   return (
-    <div className="field">
+    <div className={`field${span ? ` col-${span}` : ""}`}>
       <label htmlFor={id}>
         {label}
-        {optional ? <span className="field-opt"> (opcional)</span> : <span aria-hidden="true"> *</span>}
+        {optional ? <span className="field-opt"> (opcional)</span> : <span className="field-req" aria-hidden="true"> *</span>}
       </label>
       {children}
       {error && (
@@ -58,7 +62,7 @@ function Honeypot({ prefix }: { prefix: string }) {
 function PrivacyCheck({ prefix, error }: { prefix: string; error?: string }) {
   const id = `${prefix}-privacidad`;
   return (
-    <div className="field field-check">
+    <div className="field-check">
       <input type="checkbox" name="privacidad" required {...a11y(id, error)} />
       <label htmlFor={id}>
         Acepto el <Link href="/aviso-de-privacidad">aviso de privacidad</Link>
@@ -71,6 +75,8 @@ function PrivacyCheck({ prefix, error }: { prefix: string; error?: string }) {
     </div>
   );
 }
+
+const Spinner = () => <span className="spinner" aria-hidden="true" />;
 
 const WhatsIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="wa-icon">
@@ -125,18 +131,43 @@ function useLeadForm(tipo: LeadType) {
 
 export function ReservaForm() {
   const { errors, sending, sent, onSubmit, onChange } = useLeadForm("reserva");
+  const { close } = useModal();
   const [minDate, setMinDate] = useState<string>();
-  useEffect(() => setMinDate(todayMx()), []);
+  const [visita, setVisita] = useState("");
+  useEffect(() => {
+    setMinDate(todayMx());
+    // /reservar?tipo=cumpleanos|empresa|torneo|libre|otro llega con el tipo ya elegido
+    const tipo = new URLSearchParams(window.location.search).get("tipo") ?? "";
+    const preset = RESERVAR.visitTypeBySlug[tipo];
+    if (preset) setVisita(preset);
+  }, []);
+
+  // los comentarios empiezan en 2 líneas y crecen hasta 4
+  const grow = (e: React.FormEvent<HTMLTextAreaElement>) => {
+    const t = e.currentTarget;
+    t.style.height = "auto";
+    t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight)}px`;
+  };
+
+  if (sent)
+    return (
+      <div className="form-done" role="status">
+        <p>¡Listo! Te abrimos WhatsApp para confirmar tu reserva.</p>
+        <button type="button" className="btn btn-secondary" onClick={() => close()}>
+          Volver al parque
+        </button>
+      </div>
+    );
 
   return (
-    <form className="form" noValidate onSubmit={onSubmit} onChange={onChange} aria-describedby="r-req">
-      <p className="form-req" id="r-req">
+    <form className="form form-grid" noValidate onSubmit={onSubmit} onChange={onChange} aria-describedby="r-req">
+      <p className="sr-only" id="r-req">
         Los campos con * son obligatorios.
       </p>
-      <Field id="r-nombre" label="Nombre" error={errors.nombre}>
+      <Field id="r-nombre" label="Nombre" error={errors.nombre} span={6}>
         <input name="nombre" type="text" autoComplete="name" required maxLength={80} {...a11y("r-nombre", errors.nombre)} />
       </Field>
-      <Field id="r-telefono" label="Teléfono (10 dígitos)" error={errors.telefono}>
+      <Field id="r-telefono" label="Teléfono (10 dígitos)" error={errors.telefono} span={6}>
         <input
           name="telefono"
           type="tel"
@@ -148,11 +179,11 @@ export function ReservaForm() {
           {...a11y("r-telefono", errors.telefono)}
         />
       </Field>
-      <Field id="r-correo" label="Correo" optional error={errors.correo}>
+      <Field id="r-correo" label="Correo" optional error={errors.correo} span={6}>
         <input name="correo" type="email" autoComplete="email" maxLength={120} {...a11y("r-correo", errors.correo)} />
       </Field>
-      <Field id="r-visita" label="Tipo de visita" error={errors.visita}>
-        <select name="visita" required defaultValue="" {...a11y("r-visita", errors.visita)}>
+      <Field id="r-visita" label="Tipo de visita" error={errors.visita} span={6}>
+        <select name="visita" required value={visita} onChange={(e) => setVisita(e.target.value)} {...a11y("r-visita", errors.visita)}>
           <option value="" disabled>
             Elige una opción
           </option>
@@ -161,22 +192,20 @@ export function ReservaForm() {
           ))}
         </select>
       </Field>
-      <div className="field-row">
-        <Field id="r-fecha" label="Fecha" error={errors.fecha}>
-          <input name="fecha" type="date" min={minDate} required {...a11y("r-fecha", errors.fecha)} />
-        </Field>
-        <Field id="r-hora" label="Hora" error={errors.hora}>
-          <select name="hora" required defaultValue="" {...a11y("r-hora", errors.hora)}>
-            <option value="" disabled>
-              Elige
-            </option>
-            {RESERVAR.times.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </Field>
-      </div>
-      <Field id="r-personas" label="Número de personas" error={errors.personas}>
+      <Field id="r-fecha" label="Fecha" error={errors.fecha} span={4}>
+        <input name="fecha" type="date" min={minDate} required {...a11y("r-fecha", errors.fecha)} />
+      </Field>
+      <Field id="r-hora" label="Hora" error={errors.hora} span={4}>
+        <select name="hora" required defaultValue="" {...a11y("r-hora", errors.hora)}>
+          <option value="" disabled>
+            Elige
+          </option>
+          {RESERVAR.times.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+      </Field>
+      <Field id="r-personas" label="Personas" error={errors.personas} span={4}>
         <input
           name="personas"
           type="number"
@@ -188,26 +217,24 @@ export function ReservaForm() {
           {...a11y("r-personas", errors.personas)}
         />
       </Field>
-      <Field id="r-comentarios" label="Comentarios" optional>
-        <textarea id="r-comentarios" name="comentarios" rows={3} maxLength={1000} />
+      <Field id="r-comentarios" label="Comentarios" optional span={12}>
+        <textarea id="r-comentarios" name="comentarios" rows={2} maxLength={1000} onInput={grow} />
       </Field>
       <Honeypot prefix="r" />
-      <PrivacyCheck prefix="r" error={errors.privacidad} />
-
-      <button type="submit" className="btn btn-red form-submit" disabled={sending} aria-busy={sending}>
-        {sending ? "Enviando…" : "Enviar solicitud"}
-      </button>
-      <p className="form-note">Te confirmamos por WhatsApp.</p>
-      <p className="form-status" role="status">
-        {sent && "¡Listo! Recibimos tu solicitud. Mándanos el mensaje en WhatsApp para confirmarla."}
-      </p>
+      <div className="form-end col-12">
+        <PrivacyCheck prefix="r" error={errors.privacidad} />
+        <button type="submit" className="btn btn-primary form-submit" disabled={sending} aria-busy={sending}>
+          {sending && <Spinner />}
+          {sending ? "Enviando…" : "Enviar solicitud"}
+        </button>
+      </div>
     </form>
   );
 }
 
 // ---------- botón flotante de WhatsApp ----------
 
-export function WhatsAppFab({ withPanel, hidden }: { withPanel: boolean; hidden: boolean }) {
+export function WhatsAppFab({ hidden }: { hidden: boolean }) {
   const [open, setOpen] = useState(false);
   const { errors, sending, sent, onSubmit, onChange } = useLeadForm("whatsapp");
   const button = useRef<HTMLButtonElement>(null);
@@ -237,7 +264,7 @@ export function WhatsAppFab({ withPanel, hidden }: { withPanel: boolean; hidden:
   }, [hidden]);
 
   return (
-    <div className={`fab-wrap${withPanel ? " with-panel" : ""}`} hidden={hidden}>
+    <div className="fab-wrap" hidden={hidden}>
       {open && (
         <>
           <div className="fab-backdrop" aria-hidden="true" />
@@ -249,20 +276,18 @@ export function WhatsAppFab({ withPanel, hidden }: { withPanel: boolean; hidden:
             aria-labelledby="wa-title"
             onKeyDown={(e) => {
               if (e.key === "Escape") {
-                e.stopPropagation(); // que no cierre también el panel de la sección
+                e.stopPropagation();
                 setOpen(false);
               }
             }}
           >
             <div className="fab-pop-head">
               <h2 id="wa-title">Escríbenos por WhatsApp</h2>
-              <button type="button" className="fab-close" onClick={() => setOpen(false)} aria-label="Cerrar">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+              <button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Cerrar">
+                <CloseIcon />
               </button>
             </div>
-            <form className="form form-mini" noValidate onSubmit={onSubmit} onChange={onChange}>
+            <form className="form" noValidate onSubmit={onSubmit} onChange={onChange}>
               <Field id="w-nombre" label="Nombre" error={errors.nombre}>
                 <input name="nombre" type="text" autoComplete="name" required maxLength={80} {...a11y("w-nombre", errors.nombre)} />
               </Field>
@@ -280,8 +305,8 @@ export function WhatsAppFab({ withPanel, hidden }: { withPanel: boolean; hidden:
               </Field>
               <Honeypot prefix="w" />
               <PrivacyCheck prefix="w" error={errors.privacidad} />
-              <button type="submit" className="btn btn-wa form-submit" disabled={sending} aria-busy={sending}>
-                <WhatsIcon />
+              <button type="submit" className="btn btn-primary btn-block form-submit" disabled={sending} aria-busy={sending}>
+                {sending ? <Spinner /> : <WhatsIcon />}
                 {sending ? "Enviando…" : "Abrir WhatsApp"}
               </button>
               <p className="form-status" role="status">

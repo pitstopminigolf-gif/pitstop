@@ -7,8 +7,7 @@ import { HOLES } from "@/lib/holes";
 import { BALL_R, MAX_SHOT, segmentsOf, speed, step } from "@/lib/physics";
 import { BALL_Y, BOARD, S, TURF_TOP, boardPos, toWorld } from "@/lib/world";
 import { PARK } from "@/lib/brand-tokens";
-import { sfx } from "@/lib/sound";
-import { freeArea } from "@/lib/viewport";
+import { parkView } from "@/lib/viewport";
 import type { SimState } from "./sim";
 
 const DOTS = 12;
@@ -48,7 +47,6 @@ export default function Player({
     look: new THREE.Vector3(-14, 0, -4),
     angle: 0,
     acc: 0,
-    off: { x: 0, y: 0 }, // desplazamiento del encuadre (px) para dejar el letrero junto al panel
     drag: null as null | { sx: number; sy: number; start: THREE.Vector3; moved: boolean },
     sunkSent: false,
   });
@@ -78,13 +76,11 @@ export default function Player({
       s.rest = { ...s.ball.p };
       s.moving = true;
       s.aiming = false;
-      sfx.putt(s.aimPower);
       onShot();
     };
 
     const down = (e: PointerEvent) => {
       if (!ready() || e.button !== 0) return;
-      sfx.unlock();
       const p = ground(e.clientX, e.clientY);
       if (!p) return;
       rig.current.drag = { sx: e.clientX, sy: e.clientY, start: p, moved: false };
@@ -132,7 +128,6 @@ export default function Player({
       } else used = false;
       if (used) {
         e.preventDefault();
-        sfx.unlock();
         if (e.key.startsWith("Arrow")) {
           s.aiming = true;
           if (s.aimPower < 0.05) s.aimPower = 0.45;
@@ -166,20 +161,15 @@ export default function Player({
       s.t += 1 / 60;
       if (s.moving && !s.sinking && !s.splashing) {
         const ev = step(s.ball, hole, segs[s.hole], s.t);
-        if (ev.wall && ev.wall > 1.2) sfx.wall(ev.wall);
         if (ev.bumper) {
-          sfx.bumper();
           (hole.bumpers ?? []).forEach((b, i) => {
             if (Math.hypot(b.c.x - s.ball.p.x, b.c.y - s.ball.p.y) < b.r + BALL_R + 3) s.bumperHit[i] = s.t;
           });
         }
-        if (ev.boost && Math.random() < 0.06) sfx.boost();
         if (ev.water) {
-          sfx.splash();
           s.splashing = 0.0001;
           onWater();
         } else if (ev.sunk) {
-          sfx.sink();
           s.sinking = 0.0001;
           R.sunkSent = false;
           s.ball.v = { x: 0, y: 0 };
@@ -265,17 +255,11 @@ export default function Player({
 
     let pos: THREE.Vector3;
     let look: THREE.Vector3;
-    const W = size.width;
-    const H = size.height;
-    const off = { x: 0, y: 0 };
     if (s.mode === "read") {
-      // el letrero se encuadra en la parte del parque que no tapan la barra y el panel (o la hoja)
-      const { top, right, bottom } = freeArea(W, H);
-      const rw = Math.max(80, right), rh = Math.max(80, bottom - top);
+      // el letrero queda centrado detrás del modal y llena ~70 % del ancho visible
+      const aspect = size.width / size.height;
       // tope de 20 m: las filas de letreros están a 24 m y más lejos otro letrero taparía la vista
-      const dist = Math.min(20, Math.max((BOARD.w * H) / (2 * tanH * 0.86 * rw), (BOARD.h * H) / (2 * tanH * 0.8 * rh)));
-      off.x = W / 2 - rw / 2;
-      off.y = H / 2 - (top + bottom) / 2;
+      const dist = Math.min(20, Math.max(BOARD.w / (2 * tanH * aspect * 0.7), BOARD.h / (2 * tanH * 0.8)));
       const bp = boardPos(s.read);
       pos = new THREE.Vector3(bp.x, BOARD.y + 0.4, bp.z + dist);
       look = new THREE.Vector3(bp.x, BOARD.y, bp.z);
@@ -303,22 +287,42 @@ export default function Player({
       R.pos.lerp(pos, f);
       R.look.lerp(look, f);
     }
-    R.off.x += (off.x - R.off.x) * Math.min(1, dt * 3);
-    R.off.y += (off.y - R.off.y) * Math.min(1, dt * 3);
     // ¿falta mover la cámara? mientras sí, se sigue dibujando (frameloop "demand")
     s.settling =
       s.mode === "intro" ||
       R.pos.distanceToSquared(pos) > 1e-4 || // 1 cm
       R.look.distanceToSquared(look) > 1e-4 ||
-      Math.abs(R.off.x - off.x) > 0.5 ||
-      Math.abs(R.off.y - off.y) > 0.5 ||
       (!R.drag && Math.abs(lerpAngle(R.angle, s.aimAngle, 1) - R.angle) > 1e-3);
     camera.position.copy(R.pos);
     camera.lookAt(R.look);
-    const cam = camera as THREE.PerspectiveCamera;
-    if (Math.abs(R.off.x) > 0.5 || Math.abs(R.off.y) > 0.5) cam.setViewOffset(W, H, R.off.x, R.off.y, W, H);
-    else if (cam.view?.enabled) cam.clearViewOffset();
   });
+
+  // ---------- puente con el modal (efecto FLIP desde el letrero) ----------
+  useEffect(() => {
+    const v = new THREE.Vector3();
+    parkView.boardRect = (i) => {
+      const bp = boardPos(i);
+      const r = gl.domElement.getBoundingClientRect();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        v.set(bp.x + (dx * BOARD.w) / 2, BOARD.y + (dy * BOARD.h) / 2, bp.z).project(camera);
+        if (v.z > 1) return null; // detrás de la cámara
+        const x = r.left + ((v.x + 1) / 2) * r.width;
+        const y = r.top + ((1 - v.y) / 2) * r.height;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      if (x1 < r.left || x0 > r.right || y1 < r.top || y0 > r.bottom) return null; // fuera de pantalla
+      return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+    };
+    parkView.arrived = () => {
+      const s = sim.current;
+      return !!s && s.mode === "read" && !s.settling;
+    };
+    return () => {
+      parkView.boardRect = () => null;
+      parkView.arrived = () => false;
+    };
+  }, [camera, gl, sim]);
 
   return (
     <>

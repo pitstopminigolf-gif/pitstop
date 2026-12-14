@@ -1,6 +1,6 @@
-import Panel from "@/components/site/Panel";
+import Modal from "@/components/site/Modal";
 
-// Las secciones comparten el panel: al pasar de una a otra no se vuelve a montar.
+// Las secciones comparten el modal: al pasar de una a otra no se vuelve a montar.
 export default function SectionsLayout({ children }: { children: React.ReactNode }) {
-  return <Panel>{children}</Panel>;
+  return <Modal>{children}</Modal>;
 }

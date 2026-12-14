@@ -2,12 +2,14 @@
 
 import { useMemo } from "react";
 import * as THREE from "three";
+import { Html } from "@react-three/drei";
 import type { Section } from "@/content/sections";
 import { BOARD, boardPos } from "@/lib/world";
 import { FONTS, LIGHT, PARK } from "@/lib/brand-tokens";
 import { signTexture } from "@/lib/textures";
 
-/** Cara del letrero vista de lejos: número de hoyo y nombre en crema (Passion One) sobre verde. */
+/** Cara del letrero: solo el número del hoyo y el nombre de la sección, centrados y grandes,
+ *  en crema (Passion One) sobre verde. */
 function faceTexture(section: Section, fontsReady: boolean) {
   return signTexture(`board-${section.id}-${fontsReady}`, 1024, 640, (c, w, h) => {
     c.fillStyle = PARK.boardBg;
@@ -17,33 +19,31 @@ function faceTexture(section: Section, fontsReady: boolean) {
       c.fillStyle = (x / 64) % 2 ? PARK.kerbCream : PARK.kerbRed;
       c.fillRect(x, 0, 64, 40);
     }
-    c.textBaseline = "alphabetic";
     c.fillStyle = PARK.boardTitle;
-    c.font = `400 200px ${FONTS.display}`;
-    const num = String(section.hole);
-    c.fillText(num, 56, 228);
-    const nameX = 56 + c.measureText(num).width + 36;
-    c.font = `400 128px ${FONTS.display}`;
-    c.fillText(section.name.toUpperCase(), nameX, 214, w - nameX - 56);
-    // texto corrido sobre verde: negro
-    c.fillStyle = PARK.boardText;
-    c.font = `700 70px ${FONTS.text}`;
-    // titular partido en líneas
-    const words = section.title.split(" ");
-    let line = "";
-    let y = 340;
-    for (const word of words) {
-      const test = line ? `${line} ${word}` : word;
-      if (c.measureText(test).width > w - 112 && line) {
-        c.fillText(line, 56, y);
-        line = word;
-        y += 82;
-      } else line = test;
-    }
-    c.fillText(line, 56, y);
-    c.font = `400 40px ${FONTS.text}`;
-    c.fillText("Toca el letrero para abrir", 56, h - 44);
+    c.textAlign = "center";
+    c.textBaseline = "alphabetic";
+    c.font = `400 260px ${FONTS.display}`;
+    c.fillText(String(section.hole), w / 2, 330);
+    c.font = `400 130px ${FONTS.display}`;
+    c.fillText(section.name.toUpperCase(), w / 2, 500, w - 112);
   });
+}
+
+const PIN_Y = BOARD.y + BOARD.h / 2 + 0.9; // un poco arriba del letrero
+const PIN_MIN_Y = 44; // px desde arriba del parque: el globo completo (con su sombra) queda a la vista
+const v = new THREE.Vector3();
+const toScreen = (p: THREE.Vector3, camera: THREE.Camera, size: { width: number; height: number }) => {
+  p.project(camera);
+  return [(p.x + 1) * (size.width / 2), (1 - p.y) * (size.height / 2)] as [number, number];
+};
+/** Posición del globo en pantalla. Si la parte de arriba del letrero queda fuera (pasa con la cámara de
+ *  juego), el globo se queda pegado al borde superior mientras se vea algo del letrero. */
+function pinPosition(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }) {
+  const [x, y] = toScreen(v.setFromMatrixPosition(el.matrixWorld), camera, size);
+  if (y >= PIN_MIN_Y) return [x, y];
+  // borde inferior del letrero
+  const [, bottom] = toScreen(v.setFromMatrixPosition(el.matrixWorld).setY(BOARD.y - BOARD.h / 2), camera, size);
+  return [x, bottom > PIN_MIN_Y ? PIN_MIN_Y : y];
 }
 
 export default function Board({
@@ -52,12 +52,14 @@ export default function Board({
   fontsReady,
   onOpen,
   coarse,
+  pinLayer,
 }: {
   idx: number;
   section: Section;
   fontsReady: boolean;
   onOpen: () => void;
   coarse: boolean; // con dedo: zona de toque más grande que el letrero
+  pinLayer: React.RefObject<HTMLElement | null>; // capa fija para los globos (ver Park)
 }) {
   const p = boardPos(idx);
   const tex = useMemo(() => faceTexture(section, fontsReady), [section, fontsReady]);
@@ -94,6 +96,28 @@ export default function Board({
           </mesh>
         )}
       </group>
+
+      {/* globo flotante: tamaño fijo en pantalla; el rebote es solo CSS (el canvas no se redibuja) */}
+      <Html position={[0, PIN_Y, 0]} center zIndexRange={[20, 0]} wrapperClass="pin-wrap" calculatePosition={pinPosition} portal={pinLayer as React.RefObject<HTMLElement>}>
+        <button
+          type="button"
+          className="pin"
+          style={{ "--i": idx } as React.CSSProperties}
+          // el globo vive dentro del contenedor del canvas: sin esto, el clic también le llega al
+          // letrero (u otro objeto) que está detrás
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen();
+          }}
+          tabIndex={-1} // con teclado se usa la barra de navegación
+        >
+          <span className="pin-badge">{section.hole}</span>
+          <span className="pin-label">{section.name}</span>
+        </button>
+        <span className="pin-shadow" style={{ "--i": idx } as React.CSSProperties} aria-hidden="true" />
+      </Html>
     </group>
   );
 }

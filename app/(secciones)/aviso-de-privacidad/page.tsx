@@ -7,10 +7,9 @@ export const metadata = sectionMetadata("aviso-de-privacidad");
 // Estructura estándar de aviso de privacidad integral (LFPDPPP).
 // Los datos de la empresa van entre [corchetes] en content/sections.ts (AVISO). Debe revisarlo un abogado.
 export default function AvisoPage() {
-  const { company, address, email, updated } = AVISO;
+  const { company, address, email } = AVISO;
   return (
     <div className="legal">
-      <p>Última actualización: {updated}</p>
 
       <h2>1. Responsable</h2>
       <p>

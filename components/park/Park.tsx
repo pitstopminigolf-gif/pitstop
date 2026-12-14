@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { HOLES } from "@/lib/holes";
 import { SECTIONS } from "@/content/sections";
 import { isCoarse } from "@/lib/viewport";
-import { FONTS } from "@/lib/brand-tokens";
+import { FONTS, LIGHT } from "@/lib/brand-tokens";
 import Green from "./Green";
 import Board from "./Board";
 import Player from "./Player";
@@ -117,6 +117,7 @@ export default function Park({
   onReady: () => void;
 }) {
   const [fontsReady, setFontsReady] = useState(false);
+  const pinLayer = useRef<HTMLDivElement>(null);
   const [coarse] = useState(isCoarse);
   const levels = useMemo(() => qualityLevels(coarse), [coarse]);
   const [level, setLevel] = useState(0);
@@ -136,12 +137,19 @@ export default function Park({
 
   return (
     <div className="park" aria-hidden="true">
+      {/* capa de los globos de los letreros: fija desde el principio, así drei no la cambia al conectar el canvas */}
+      <div ref={pinLayer} className="pin-layer" />
       <Canvas
         frameloop="demand"
         shadows={{ type: coarse ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap }}
         dpr={q.dpr}
         camera={{ fov: 48, near: 0.1, far: 1500, position: [-6, 30, 40] }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          // Neutral (Khronos PBR Neutral) respeta los colores de marca; ACES volvía guinda el rojo
+          gl.toneMapping = THREE.NeutralToneMapping;
+          gl.toneMappingExposure = LIGHT.exposure;
+        }}
       >
         <PerformanceMonitor onDecline={decline} onIncline={incline} onFallback={fallback} flipflops={4} />
         <FrameDriver sim={sim} />
@@ -152,7 +160,7 @@ export default function Park({
           <Green key={i} idx={i} sim={sim} onFlag={onSection} coarse={coarse} />
         ))}
         {SECTIONS.map((s, i) => (
-          <Board key={s.id} idx={i} section={s} fontsReady={fontsReady} onOpen={() => onSection(i)} coarse={coarse} />
+          <Board key={s.id} idx={i} section={s} fontsReady={fontsReady} onOpen={() => onSection(i)} coarse={coarse} pinLayer={pinLayer} />
         ))}
         <Garage onClick={() => onSection(SECTIONS.length - 1)} />
         <Decor trees={coarse ? 22 : 46} />
