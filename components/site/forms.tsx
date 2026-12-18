@@ -7,7 +7,6 @@ import Link from "next/link";
 import { ESCRIBENOS, RESERVAR } from "@/content/sections";
 import { HONEYPOT, todayMx, validateLead, type LeadErrors, type LeadType } from "@/lib/lead-schema";
 import { sendLead } from "@/lib/lead-client";
-import { useModal } from "./Modal";
 import { CloseIcon } from "./NavBar";
 
 // ---------- piezas ----------
@@ -143,7 +142,6 @@ const WA_FIELDS = ["nombre", "telefono", "privacidad"];
 
 export function ReservaForm() {
   const { errors, sending, sent, onSubmit, onChange } = useLeadForm("reserva");
-  const { close } = useModal();
   const [minDate, setMinDate] = useState<string>();
   const [visita, setVisita] = useState("");
   useEffect(() => {
@@ -160,13 +158,21 @@ export function ReservaForm() {
     t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight)}px`;
   };
 
+  // la confirmación reemplaza al formulario (más alto): se lleva a la vista y recibe el foco
+  const done = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!sent) return;
+    done.current?.focus({ preventScroll: true });
+    done.current?.scrollIntoView({ block: "center" });
+  }, [sent]);
+
   if (sent)
     return (
-      <div className="form-done" role="status">
+      <div className="form-done" role="status" ref={done} tabIndex={-1}>
         <p>{RESERVAR.success}</p>
-        <button type="button" className="btn btn-secondary" onClick={() => close()}>
+        <Link href="/" className="btn btn-secondary">
           {RESERVAR.back}
-        </button>
+        </Link>
       </div>
     );
 
@@ -248,6 +254,18 @@ export function ReservaForm() {
 
 // ---------- botón flotante de WhatsApp ----------
 
+const OPEN_WA = "pitstop:whatsapp";
+
+/** Botón del footer: abre el mismo mini formulario que el botón flotante. */
+export function WhatsAppButton({ label }: { label: string }) {
+  return (
+    <button type="button" className="btn btn-primary" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event(OPEN_WA))}>
+      <WhatsIcon />
+      {label}
+    </button>
+  );
+}
+
 export function WhatsAppFab({ hidden }: { hidden: boolean }) {
   const [open, setOpen] = useState(false);
   const { errors, sending, sent, onSubmit, onChange } = useLeadForm("whatsapp");
@@ -255,12 +273,25 @@ export function WhatsAppFab({ hidden }: { hidden: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
-  // foco al primer campo al abrir; de regreso al botón al cerrar
+  const opener = useRef<HTMLElement | null>(null); // botón que lo abrió: el flotante o el del footer
+
+  // foco al primer campo al abrir; de regreso al botón que lo abrió al cerrar
   useEffect(() => {
-    if (open) box.current?.querySelector<HTMLElement>("input")?.focus();
-    else if (wasOpen.current) button.current?.focus();
+    if (open) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      box.current?.querySelector<HTMLElement>("input")?.focus();
+    } else if (wasOpen.current) {
+      const back = opener.current;
+      (back?.isConnected && back !== document.body ? back : button.current)?.focus({ preventScroll: true });
+    }
     wasOpen.current = open;
   }, [open]);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_WA, onOpen);
+    return () => window.removeEventListener(OPEN_WA, onOpen);
+  }, []);
 
   // escritorio: un clic fuera lo cierra
   useEffect(() => {

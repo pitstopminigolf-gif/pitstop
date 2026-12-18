@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LOGO, LOGO_ICON, SECTIONS } from "@/content/sections";
+import { LOGO, LOGO_ICON, NAV } from "@/content/sections";
 
 export const CloseIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -36,10 +36,11 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
   const close = () => setMenuOpen(false);
   const links = (className: string) => (
     <ul className={className}>
-      {SECTIONS.map((s) => (
-        <li key={s.id}>
-          <Link href={s.href} aria-current={pathname === s.href ? "page" : undefined} onClick={close}>
-            {s.navLabel}
+      {NAV.map((l) => (
+        <li key={l.href}>
+          <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined} onClick={close}>
+            {l.label}
+            {l.badge && <span className="nav-badge">{l.badge}</span>}
           </Link>
         </li>
       ))}

@@ -5,9 +5,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { HOLES } from "@/lib/holes";
 import { BALL_R, MAX_SHOT, segmentsOf, speed, step } from "@/lib/physics";
-import { BALL_Y, BOARD, S, TURF_TOP, boardPos, toWorld } from "@/lib/world";
+import { BALL_Y, S, TURF_TOP, toWorld } from "@/lib/world";
 import { PARK } from "@/lib/brand-tokens";
-import { parkView } from "@/lib/viewport";
 import type { SimState } from "./sim";
 
 const DOTS = 12;
@@ -249,30 +248,16 @@ export default function Player({
 
     // ---------- cámara ----------
     const narrow = size.width / size.height < 0.8;
-    const fov = (camera as THREE.PerspectiveCamera).fov;
-    const tanH = Math.tan(THREE.MathUtils.degToRad(fov / 2));
     if (!R.drag) R.angle = lerpAngle(R.angle, s.aimAngle, 1 - Math.exp(-dt * 4));
 
-    let pos: THREE.Vector3;
-    let look: THREE.Vector3;
-    if (s.mode === "read") {
-      // el letrero queda centrado detrás del modal y llena ~70 % del ancho visible
-      const aspect = size.width / size.height;
-      // tope de 20 m: las filas de letreros están a 24 m y más lejos otro letrero taparía la vista
-      const dist = Math.min(20, Math.max(BOARD.w / (2 * tanH * aspect * 0.7), BOARD.h / (2 * tanH * 0.8)));
-      const bp = boardPos(s.read);
-      pos = new THREE.Vector3(bp.x, BOARD.y + 0.4, bp.z + dist);
-      look = new THREE.Vector3(bp.x, BOARD.y, bp.z);
-    } else {
-      // detrás de la bola, mirando hacia donde se va a tirar
-      const dist = narrow ? 10 : 7;
-      const h = narrow ? 6.5 : 4.2;
-      const cx = Math.cos(R.angle), cz = Math.sin(R.angle);
-      const bx = s.sinking ? toWorld(s.hole, hole.cup).x : w.x;
-      const bz = s.sinking ? toWorld(s.hole, hole.cup).z : w.z;
-      pos = new THREE.Vector3(bx - cx * dist, h, bz - cz * dist);
-      look = new THREE.Vector3(bx + cx * 2.5, 0, bz + cz * 2.5);
-    }
+    // detrás de la bola, mirando hacia donde se va a tirar
+    const dist = narrow ? 10 : 7;
+    const h = narrow ? 6.5 : 4.2;
+    const cx = Math.cos(R.angle), cz = Math.sin(R.angle);
+    const bx = s.sinking ? toWorld(s.hole, hole.cup).x : w.x;
+    const bz = s.sinking ? toWorld(s.hole, hole.cup).z : w.z;
+    const pos = new THREE.Vector3(bx - cx * dist, h, bz - cz * dist);
+    const look = new THREE.Vector3(bx + cx * 2.5, 0, bz + cz * 2.5);
 
     if (s.mode === "intro") {
       s.introT += dt;
@@ -283,7 +268,7 @@ export default function Player({
       R.look.lerpVectors(fromLook, look, k);
       if (k >= 1) onIntroDone();
     } else {
-      const f = 1 - Math.exp(-dt * (s.mode === "read" ? 2.4 : 3));
+      const f = 1 - Math.exp(-dt * 3);
       R.pos.lerp(pos, f);
       R.look.lerp(look, f);
     }
@@ -296,33 +281,6 @@ export default function Player({
     camera.position.copy(R.pos);
     camera.lookAt(R.look);
   });
-
-  // ---------- puente con el modal (efecto FLIP desde el letrero) ----------
-  useEffect(() => {
-    const v = new THREE.Vector3();
-    parkView.boardRect = (i) => {
-      const bp = boardPos(i);
-      const r = gl.domElement.getBoundingClientRect();
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        v.set(bp.x + (dx * BOARD.w) / 2, BOARD.y + (dy * BOARD.h) / 2, bp.z).project(camera);
-        if (v.z > 1) return null; // detrás de la cámara
-        const x = r.left + ((v.x + 1) / 2) * r.width;
-        const y = r.top + ((1 - v.y) / 2) * r.height;
-        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      }
-      if (x1 < r.left || x0 > r.right || y1 < r.top || y0 > r.bottom) return null; // fuera de pantalla
-      return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
-    };
-    parkView.arrived = () => {
-      const s = sim.current;
-      return !!s && s.mode === "read" && !s.settling;
-    };
-    return () => {
-      parkView.boardRect = () => null;
-      parkView.arrived = () => false;
-    };
-  }, [camera, gl, sim]);
 
   return (
     <>

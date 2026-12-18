@@ -23,8 +23,8 @@ function TextureSetup() {
 }
 
 /**
- * frameloop "demand": solo se dibuja cuando algo se mueve (bola, cámara, mira, intro)
- * o la interfaz avisa con "pitstop:wake". Con la pestaña oculta no se dibuja nada.
+ * frameloop "demand": solo se dibuja cuando algo se mueve (bola, cámara, mira, intro).
+ * Con la pestaña oculta no se dibuja nada.
  * Las animaciones de adorno (bandera, barra giratoria) se quedan quietas mientras tanto.
  */
 function FrameDriver({ sim }: { sim: React.RefObject<SimState> }) {
@@ -43,7 +43,7 @@ function FrameDriver({ sim }: { sim: React.RefObject<SimState> }) {
       const s = sim.current;
       if (!s) return;
       const now = performance.now();
-      const nextSig = `${s.mode}|${s.read}|${s.hole}`;
+      const nextSig = `${s.mode}|${s.hole}`;
       if (nextSig !== sig) {
         sig = nextSig;
         awakeUntil = now + 700;
@@ -54,7 +54,6 @@ function FrameDriver({ sim }: { sim: React.RefObject<SimState> }) {
     const drag = (e: PointerEvent) => e.buttons && wake();
     raf = requestAnimationFrame(tick);
     const opts = { passive: true } as const;
-    window.addEventListener("pitstop:wake", wake);
     window.addEventListener("resize", wake, opts);
     window.addEventListener("pointerdown", wake, opts);
     window.addEventListener("pointermove", drag, opts);
@@ -62,7 +61,6 @@ function FrameDriver({ sim }: { sim: React.RefObject<SimState> }) {
     document.addEventListener("visibilitychange", wake);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("pitstop:wake", wake);
       window.removeEventListener("resize", wake);
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("pointermove", drag);

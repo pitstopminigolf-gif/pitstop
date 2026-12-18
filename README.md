@@ -1,17 +1,16 @@
 # pitstop
 
-Sitio de Pit Stop Mini Golf ([pitstopminigolf.com](https://pitstopminigolf.com)): un parque de minigolf en 3D donde la información está en letreros dentro del mundo.
+Sitio de Pit Stop Mini Golf ([pitstopminigolf.com](https://pitstopminigolf.com)): sitio informativo con precios, horarios, eventos y reservas, más un minigolf 3D para jugar en línea en `/juega`.
 
 Hecho con Next.js 16 (App Router) y React Three Fiber. Se publica en Vercel con cada push a `main`.
 
 ## Cómo funciona
 
-Al abrir el sitio estás dentro de un parque de minigolf en 3D. La cámara baja desde el cielo, pasa por el taller de Pit Stop y se queda detrás de tu bola en el hoyo 1. No hay pantalla de inicio ni marcador: el parque es el sitio.
-
-- **Tirar:** arrastra hacia atrás y suelta (mouse o dedo). Con teclado: flechas para apuntar y dar fuerza, Enter para tirar.
-- **Secciones:** cada green tiene un letrero (número y nombre) y una página real: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`. Se llega con el header, tocando un letrero o una bandera, o embocando la bola. El letrero del hoyo donde está la bola lleva un globo "Clic y conoce más". La cámara vuela al letrero y el contenido sale en un modal grande que crece desde el letrero (en celular, a pantalla completa). Esc, "cerrar" o un clic fuera del modal regresa a `/` y a la bola. `/reservar` y `/aviso-de-privacidad` usan el mismo modal.
+- **Inicio (`/`)**: página con scroll: video del lugar, horario de hoy, precios, eventos, nosotros, galería, banner del juego, cómo llegar y reserva.
+- **Páginas**: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`, `/reservar` y `/aviso-de-privacidad`. Todas estáticas, con header, footer y su propio title, description e imagen para compartir.
+- **Juego (`/juega`)**: el parque 3D. Es la única página que descarga three.js. Arrastra hacia atrás y suelta para tirar (con teclado: flechas y Enter). Los letreros, las banderas y el globo llevan a la página de la sección; al embocar se pasa al siguiente hoyo.
+- **Fotos y video**: se suben a `public/assets/images` y `public/assets/video` con los nombres que dice el README de cada carpeta. Mientras falten, se ve un marco provisional. Hay que publicar de nuevo después de subirlos.
 - El sitio no tiene audio.
-- El parque vive en el layout raíz, así que no se reinicia al cambiar de página. El contenido de cada sección se renderiza en servidor, con su propio title y description.
 
 ## Correr en local
 
@@ -28,10 +27,13 @@ npm run build && npm start   # producción
 | Qué | Archivo |
 | --- | --- |
 | Textos, precios, horarios, WhatsApp, dirección, mapa, fotos, títulos SEO | `content/sections.ts` (lo que está entre `[corchetes]` falta confirmarlo) |
-| Páginas de cada sección | `app/(secciones)/*/page.tsx` |
-| Barra de navegación | `components/site/NavBar.tsx` |
-| Modal de sección (FLIP desde el letrero, foco, Esc) | `components/site/Modal.tsx` |
-| Estado del juego y conexión ruta ↔ cámara | `components/site/SiteShell.tsx` |
+| Inicio | `app/page.tsx`, `components/site/Hero.tsx` |
+| Páginas de cada sección | `app/*/page.tsx` |
+| Piezas de las páginas (secciones, tarjetas, galería, CTA) | `components/site/blocks.tsx`, `Photo.tsx` |
+| Estilos de las páginas y del footer | `styles/pages.css` |
+| Títulos, descripciones y tarjetas para compartir | `lib/metadata.ts`, `app/opengraph-image.tsx` |
+| Header y footer | `components/site/NavBar.tsx`, `Footer.tsx` |
+| Estado del juego | `components/park/Game.tsx` |
 | Forma de cada green (bardas, llantas, agua, arena, turbos) | `lib/holes.ts` |
 | Ubicación de los greens, letreros y taller en el parque | `lib/world.ts` |
 | Física de la bola | `lib/physics.ts` |
@@ -45,7 +47,6 @@ npm run build && npm start   # producción
 | Letreros y el globo del hoyo activo | `components/park/Board.tsx` |
 | Bola, mira, cámara y controles | `components/park/Player.tsx` |
 | Lienzo 3D (greens, letreros, escenario) | `components/park/Park.tsx` |
-| Puente interfaz ↔ parque (letrero en pantalla, cámara lista) | `lib/viewport.ts` |
 
 ## Leads (reservas y WhatsApp)
 
@@ -66,8 +67,8 @@ Los dos hacen `POST /api/leads`, que valida en servidor y llama a `saveLead()` e
 
 ## Sistema de diseño
 
-- Colores, tipografía, medidas, radios, sombras y tiempos viven en `styles/tokens.css` (CSS, v2: interfaz compacta) y `lib/brand-tokens.ts` (3D). Son los únicos archivos con valores escritos a mano: si cambia un color, se cambia en los dos.
-- Fuentes servidas desde el propio sitio con Fontsource: **Passion One** (títulos del modal, siempre en mayúsculas) y **Open Sauce Sans** (texto), en 400, 500 y 700.
+- Colores, tipografía, medidas, radios, sombras y tiempos viven en `styles/tokens.css` (CSS, v2: interfaz compacta) y `lib/brand-tokens.ts` (3D). Si cambia un color, se cambia en los dos. Las medidas propias de las páginas están al inicio de `styles/pages.css`.
+- Fuentes servidas desde el propio sitio con Fontsource: **Passion One** (títulos, siempre en mayúsculas) y **Open Sauce Sans** (texto), en 400, 500 y 700.
 - Todos los botones son píldoras. El CTA usa `--red-600` (crema encima, 4.59:1). Texto pequeño en rojo usa `--red-700`. Crema sobre verde solo en títulos Passion One de 24 px o más.
 - El 3D usa tone mapping Neutral; la luz está calibrada para que el pasto al sol se vea `#799354` y las bardas rojo/crema de marca.
 - Textos: voz de la marca (amigable, regia, competitiva y medio mamona) en títulos, intros y mensajes; botones, etiquetas del formulario y metadatos van claros. Todo el texto vive en `content/sections.ts`.

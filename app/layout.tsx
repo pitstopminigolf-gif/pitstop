@@ -7,22 +7,19 @@ import "@fontsource/open-sauce-sans/500.css";
 import "@fontsource/open-sauce-sans/700.css";
 import "@/styles/tokens.css";
 import "./globals.css";
-import { BRAND, HOME } from "@/content/sections";
+import "@/styles/pages.css";
+import { BRAND } from "@/content/sections";
 import { PALETTE } from "@/lib/brand-tokens";
-import { siteOpenGraph } from "@/components/site/blocks";
 import SiteShell from "@/components/site/SiteShell";
+import Footer from "@/components/site/Footer";
 
-const description = HOME.metaDescription;
-
+// title, description, canonical, Open Graph y Twitter de cada página: lib/metadata.ts
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),
   title: {
     default: `Pit Stop Mini Golf | Minigolf en ${BRAND.city}`,
     template: "%s | Pit Stop Mini Golf",
   },
-  description,
-  alternates: { canonical: "/" },
-  openGraph: { ...siteOpenGraph, title: "Pit Stop Mini Golf", description, url: "/" },
 };
 
 export const viewport: Viewport = {
@@ -37,8 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body>
-        {/* el parque 3D y la barra viven aquí, así no se reinician al navegar */}
-        <SiteShell>{children}</SiteShell>
+        <SiteShell footer={<Footer />}>{children}</SiteShell>
       </body>
     </html>
   );

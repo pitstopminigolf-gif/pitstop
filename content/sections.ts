@@ -1,4 +1,4 @@
-// Todo el texto del sitio vive aquí. Cada sección es una ruta y un green del parque.
+// Todo el texto del sitio vive aquí. Cada sección es una página y un green del juego de /juega.
 // Voz de la marca (amigable, regia, competitiva y medio mamona) en títulos, intros y mensajes;
 // botones, etiquetas y metadatos van claros.
 // Lo que está entre [corchetes] es información pendiente de confirmar con el cliente.
@@ -18,21 +18,26 @@ export const BRAND = {
   city: "Santiago, Nuevo León",
   cityShort: "Santiago, N.L.",
   whatsapp: "https://wa.me/520000000000", // [WhatsApp de reservas]
-  instagram: "https://instagram.com/", // [Instagram]
   address: "[Calle, número, colonia]",
   // URL "src" del iframe de Google Maps (Compartir → Insertar un mapa). Vacío = marco de espera.
   mapsEmbedUrl: "",
 };
+
+/** Redes sociales del footer. */
+export const SOCIAL = [
+  { label: "[Instagram]", href: "#" }, // TODO: enlace real de Instagram
+  { label: "[Facebook]", href: "#" }, // TODO: enlace real de Facebook
+];
 
 /** Abre Google Maps con la ruta hacia Pit Stop. */
 export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
   `${BRAND.name} ${BRAND.tagline}, ${BRAND.address}, ${BRAND.city}`,
 )}`;
 
-/** Encabezado del modal y metadatos de una ruta. */
+/** Encabezado y metadatos de una página. */
 type Copy = {
   eyebrow: string; // nombre de la sección, arriba del título
-  title: string; // título del modal (Passion One, mayúsculas)
+  title: string; // título de la página (Passion One, mayúsculas)
   intro: string; // una o dos líneas debajo del título
   metaTitle: string; // <title> completo
   metaDescription: string; // 140 a 160 caracteres, tono claro
@@ -117,11 +122,10 @@ export const SECTIONS: Section[] = [
 ];
 
 export const sectionById = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
-export const sectionIndexOf = (path: string) => SECTIONS.findIndex((s) => s.href === path);
 
-// ---------- páginas del modal que no son un green ----------
+// ---------- páginas que no son un green ----------
 
-export type PageId = "reservar" | "aviso-de-privacidad";
+export type PageId = "reservar" | "juega" | "aviso-de-privacidad";
 
 export type Page = Copy & {
   id: PageId;
@@ -140,6 +144,16 @@ export const PAGES: Page[] = [
       "Reserva en Pit Stop Mini Golf, Santiago, Nuevo León: juego libre, cumpleaños, empresas o torneos. Elige fecha, hora y personas y te confirmamos por WhatsApp.",
   },
   {
+    id: "juega",
+    href: "/juega",
+    eyebrow: "Juega en línea",
+    title: "¿Te crees muy bueno?",
+    intro: "Échate unos hoyos en nuestra versión online, desde tu celular o tu compu.",
+    metaTitle: "Juega en línea | Pit Stop Mini Golf",
+    metaDescription:
+      "Juega minigolf en línea gratis con Pit Stop Mini Golf: cinco hoyos en 3D con rebotes, turbos y agua, desde tu celular o tu computadora, sin descargar nada.",
+  },
+  {
     id: "aviso-de-privacidad",
     href: "/aviso-de-privacidad",
     eyebrow: "Legal",
@@ -152,20 +166,67 @@ export const PAGES: Page[] = [
 ];
 
 export const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
-export const pageOf = (path: string) => PAGES.find((p) => p.href === path);
-/** Rutas que abren el modal sobre el parque (secciones y páginas extra). */
-export const isModalPath = (path: string) => sectionIndexOf(path) >= 0 || !!pageOf(path);
+
+/** Links del header, del menú de celular y del footer. `badge`: chip verde junto al nombre. */
+export const NAV: { href: string; label: string; badge?: string }[] = [
+  ...SECTIONS.map((s) => ({ href: s.href, label: s.navLabel })),
+  { href: "/juega", label: "Juega", badge: "Nuevo" },
+];
 
 // ---------- inicio ----------
 
 export const HOME = {
   metaDescription:
     "Minigolf junto a la pista de go-karts en Santiago, N.L. Juega con tus amigos, tu pareja o tu familia, y reserva por WhatsApp.",
+  hero: {
+    eyebrow: "Santiago, N.L. · Junto a la pista de go-karts",
+    title: "Take a Pit Stop",
+    text: "Minigolf de 18 hoyos para jugar con tu raza. Curvas, rebotes y una que otra cara de “no puede ser”.",
+    cta: "Reserva ahora",
+    ctaEvents: "Cotiza tu evento",
+  },
+  info: {
+    today: "Horario de hoy",
+    from: "Desde",
+    fromValue: "[$000]",
+    fromUnit: "por persona",
+    where: "Dónde",
+    whereValue: "Santiago, N.L., junto a los go-karts",
+  },
+  nosotros:
+    "Un minigolf en Santiago, N.L., pegadito a la pista de go-karts. Aquí la carrera hace pit stop y empieza el juego. Llegas, agarras tu putter y te avientas [18] hoyos con tu raza.",
+  links: {
+    precios: "Ver todos los precios",
+    nosotros: "Conócenos",
+    galeria: "Ver galería",
+    juega: "Jugar ahora",
+  },
 };
+
+/** Franja roja al final del home y de las páginas. */
+export const CTA_FINAL = {
+  title: "¿Listo para arrancar?",
+  text: "Aparta tu lugar y te confirmamos por WhatsApp.",
+  button: "Reserva ahora",
+};
+
+export const FOOTER = {
+  whatsapp: "Escríbenos por WhatsApp",
+  copyright: "© 2026 Pit Stop Mini Golf",
+};
+
+// ---------- horarios ----------
+
+/** days: 0 = domingo … 6 = sábado. La franja del home muestra el renglón del día de hoy. */
+export const HORARIOS: { label: string; days: number[]; value: string }[] = [
+  { label: "Lunes a jueves", days: [1, 2, 3, 4], value: "[00:00 – 00:00]" },
+  { label: "Viernes a domingo", days: [5, 6, 0], value: "[00:00 – 00:00]" },
+];
 
 // ---------- contenido de cada página ----------
 
 export const NOSOTROS = {
+  image: { src: "/assets/images/nosotros.jpg", alt: "Amigos jugando minigolf en Pit Stop, junto a la pista de go-karts" },
   body: [
     "Llegas, agarras tu putter y te avientas [18] hoyos con tu raza: amigos, pareja, familia o el compa que se cree profesional. No necesitas saber jugar. Si ya metiste una bola en este sitio, ya vas adelantado.",
   ],
@@ -187,28 +248,31 @@ export const PRECIOS = {
     { label: "General", value: "[$000]" },
     { label: "Niños", value: "[$000]" },
     { label: "Revancha", value: "[$000]", note: "Para los que no aceptan perder" },
-    { label: "Grupos de 6 o más", value: "[$000 por persona]" },
+    { label: "Grupos de 6 o más", value: "[$000]", note: "Por persona" },
   ] as Fact[],
   promosTitle: "Promos de la semana",
-  promos: [{ name: "[Promo]", detail: "[Detalle de la promoción]" }],
+  promos: [{ name: "[Promo de la semana]", detail: "[Detalle de la promoción]" }],
 };
 
 export const EVENTOS = {
   kinds: [
     {
       name: "Cumpleaños",
+      image: { src: "/assets/images/eventos-cumpleanos.jpg", alt: "Festejo de cumpleaños en la pista de minigolf" },
       detail: "Para el festejado que no piensa perder ni en su día.",
       cta: "Cotizar cumpleaños",
       href: "/reservar?tipo=cumpleanos",
     },
     {
       name: "Empresas",
+      image: { src: "/assets/images/eventos-empresas.jpg", alt: "Equipo de trabajo jugando minigolf en una salida de empresa" },
       detail: "Team building del bueno: nadie va a extrañar la junta.",
       cta: "Cotizar para mi empresa",
       href: "/reservar?tipo=empresa",
     },
     {
       name: "Torneos",
+      image: { src: "/assets/images/eventos-torneos.jpg", alt: "Jugadores en un torneo de minigolf con bandera a cuadros" },
       detail: "Marcador oficial y bandera a cuadros para el que se lleve el primer lugar.",
       cta: "Armar un torneo",
       href: "/reservar?tipo=torneo",
@@ -222,22 +286,28 @@ export const EVENTOS = {
 };
 
 export const GALERIA = {
-  // src: ruta en /public (p. ej. "/galeria/hoyo-1.jpg"). Sin src se muestra un marco vacío.
+  // El home muestra las primeras 6. Mientras no exista el archivo en /public se ve un marco provisional.
+  // TODO: ajustar los textos alternativos a las fotos reales.
   photos: [
-    { src: "", alt: "[Foto 1: el campo completo]" },
-    { src: "", alt: "[Foto 2: un hoyo]" },
-    { src: "", alt: "[Foto 3: un hoyo]" },
-    { src: "", alt: "[Foto 4: cumpleaños]" },
-    { src: "", alt: "[Foto 5: torneo]" },
-    { src: "", alt: "[Foto 6: la entrada]" },
+    { src: "/assets/images/galeria-01.jpg", alt: "El campo completo de Pit Stop Mini Golf" },
+    { src: "/assets/images/galeria-02.jpg", alt: "Un hoyo con curvas y bardas rojo y crema" },
+    { src: "/assets/images/galeria-03.jpg", alt: "Jugador a punto de tirar en un hoyo con rebotes" },
+    { src: "/assets/images/galeria-04.jpg", alt: "Festejo de cumpleaños en la pista" },
+    { src: "/assets/images/galeria-05.jpg", alt: "Torneo entre amigos" },
+    { src: "/assets/images/galeria-06.jpg", alt: "La entrada de Pit Stop Mini Golf" },
+    { src: "/assets/images/galeria-07.jpg", alt: "Familia jugando minigolf" },
+    { src: "/assets/images/galeria-08.jpg", alt: "Putters y bolas listos para jugar" },
+    { src: "/assets/images/galeria-09.jpg", alt: "Amigos celebrando un hoyo en uno" },
+    { src: "/assets/images/galeria-10.jpg", alt: "Equipo de una empresa en la pista" },
+    { src: "/assets/images/galeria-11.jpg", alt: "La pista de noche, con las luces prendidas" },
+    { src: "/assets/images/galeria-12.jpg", alt: "La pista de go-karts vista desde el minigolf" },
   ],
 };
 
 export const COMO_LLEGAR = {
   facts: [
     { label: "Dirección", value: BRAND.address },
-    { label: "Lunes a jueves", value: "[00:00 – 00:00]" },
-    { label: "Viernes a domingo", value: "[00:00 – 00:00]" },
+    ...HORARIOS.map(({ label, value }) => ({ label, value })),
   ] as Fact[],
   mapsButton: "Abrir en Google Maps",
 };
@@ -260,7 +330,7 @@ export const RESERVAR = {
   submit: "Enviar solicitud",
   sending: "Enviando…",
   success: "¡Listo! Ya te abrimos WhatsApp para confirmar tu reserva.",
-  back: "Volver al parque",
+  back: "Volver al inicio",
   generalError: "Algo falló de nuestro lado. Inténtalo otra vez.",
 };
 
@@ -285,7 +355,7 @@ export const ESCRIBENOS = {
   success: "¡Listo! Te abrimos WhatsApp.",
 };
 
-// ---------- parque 3D ----------
+// ---------- juego (/juega) ----------
 
 export const PARQUE = {
   hint: "Jala la bola hacia atrás y suelta.",
