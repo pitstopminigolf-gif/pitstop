@@ -1,11 +1,17 @@
 import Link from "next/link";
-import { BRAND, FOOTER, JUEGA_HEAD, LOGO_ICON, NAV, RESERVE_LINK, SOCIAL } from "@/content/sections";
+import { BRAND, FOOTER, ICON_BANDERA_PS, JUEGA_HEAD, LOGO_ICON, NAV, RESERVE_LINK, SOCIAL } from "@/content/sections";
 import { WhatsAppButton } from "./forms";
 
 export default function Footer() {
   return (
     <footer className="footer tone-black">
       <div className="checkered" aria-hidden="true" />
+      <div className="container">
+        {/* la P del ícono es negra: va sobre una placa crema, colgada de la franja, para que se lea */}
+        <div className="footer-tag">
+          <img src={ICON_BANDERA_PS} alt="" width={120} height={53} loading="lazy" />
+        </div>
+      </div>
       <div className="container footer-cols">
         <div className="footer-brand">
           <img src={LOGO_ICON} alt="" width={68} height={72} loading="lazy" />

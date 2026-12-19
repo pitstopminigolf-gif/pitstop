@@ -7,8 +7,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
-import { LOGO_ICON, PARQUE, SECTIONS } from "@/content/sections";
+import { PARQUE, SECTIONS } from "@/content/sections";
 import { lockScroll, scrollToTarget } from "@/lib/scroll";
+import IconBolaPs from "@/components/brand/icons/IconBolaPs";
 import { CloseIcon } from "./NavBar";
 
 const HASH = "#jugar";
@@ -116,8 +117,9 @@ function GameDialog({ onClose, onSection }: { onClose: () => void; onSection: (i
     <div ref={box} className="game-dialog" data-lenis-prevent role="dialog" aria-modal="true" aria-label={PARQUE.dialog} tabIndex={-1}>
       <Game onSection={onSection} onReady={onReady} />
       <div className={`park-loader${ready ? " is-done" : ""}`} role="status">
-        <img src={LOGO_ICON} alt="" width={68} height={72} />
-        <span className="park-loader-bar" aria-hidden="true" />
+        <span className="park-loader-ball">
+          <IconBolaPs width={72} />
+        </span>
         <span className="park-loader-text">{PARQUE.loading}</span>
       </div>
       <button ref={closeButton} type="button" className="icon-btn game-close" onClick={onClose} aria-label={PARQUE.close}>

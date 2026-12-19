@@ -21,6 +21,10 @@
   --line-dark: rgba(244, 242, 225, 0.18);
   --checkered: repeating-conic-gradient(var(--black) 0 25%, var(--cream) 0 50%);
   --lift: -2px;
+  --dur-bounce: 900ms;
+  --dur-wave: 3s;
+  --putt-w: 320px;
+  --putt-w-sm: 200px;
 }
 @media (max-width: 759.98px) {
   :root {
@@ -354,6 +358,11 @@
 .package .photo {
   border-radius: 0;
 }
+.package .title-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 .package-body {
   flex: 1;
   display: flex;
@@ -491,10 +500,59 @@
   justify-content: space-between;
   gap: var(--space-8);
 }
-.game-banner-row > img {
+/* ícono animado: components/brand/PuttAnimation.tsx */
+.putt {
   flex-shrink: 0;
-  width: auto;
-  height: 240px;
+  width: var(--putt-w);
+}
+.putt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible; /* el golpe del putter sale un poco del cuadro */
+}
+.putt [data-part] {
+  transform-box: view-box;
+}
+.putt [data-part="putter"] {
+  transform-origin: var(--grip);
+}
+.putt [data-part="bola"] {
+  transform-origin: var(--ball);
+}
+.putt [data-part="bandera"] {
+  transform-origin: var(--pole);
+}
+/* con movimiento reducido, su posición final: la bola ya entró */
+@media (prefers-reduced-motion: reduce) {
+  .putt [data-part="bola"] {
+    opacity: 0;
+  }
+}
+
+/* ---------- bandera de #reservar ---------- */
+.head-icon {
+  margin-bottom: var(--space-4);
+}
+:is(.head-icon, .form-done) svg {
+  display: block;
+}
+:is(.head-icon, .form-done) [data-part="bandera"] {
+  transform-box: view-box;
+  transform-origin: 457px 180px; /* el asta */
+  animation: flag-wave var(--dur-wave) ease-in-out infinite;
+}
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: skewY(0);
+  }
+  25% {
+    transform: skewY(-4deg);
+  }
+  75% {
+    transform: skewY(4deg);
+  }
 }
 @media (max-width: 759.98px) {
   .game-banner-row {
@@ -502,8 +560,8 @@
     align-items: flex-start;
     gap: var(--space-6);
   }
-  .game-banner-row > img {
-    height: 120px;
+  .putt {
+    width: var(--putt-w-sm);
   }
 }
 
@@ -540,6 +598,15 @@
 }
 
 /* ---------- footer ---------- */
+.footer-tag {
+  width: fit-content;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--cream);
+}
+.footer-tag img {
+  display: block;
+}
 .footer-cols {
   display: grid;
   grid-template-columns: 1fr 1.4fr 1fr;
@@ -584,7 +651,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  /* juntos a la izquierda: la esquina derecha es del botón flotante */
   gap: 0 var(--space-6);
   padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
   font-size: var(--fs-small);

@@ -141,17 +141,29 @@ html.game-open :is(.nav, .page, .fab-wrap, .skip-link) {
   opacity: 0;
   visibility: hidden;
 }
-.park-loader-bar {
-  width: var(--loader-bar-w);
-  height: var(--loader-bar-h);
-  border-radius: var(--radius-pill);
-  background: var(--kerb-strip);
-  background-size: var(--kerb-period) var(--loader-bar-h);
-  animation: kerb-run var(--dur-spin) linear infinite;
+/* la bola bota 12px y gira mientras carga */
+.park-loader-ball {
+  display: block;
+  animation: ball-bounce var(--dur-bounce) linear infinite;
 }
-@keyframes kerb-run {
-  to {
-    background-position: var(--kerb-period) 0;
+.park-loader-ball svg {
+  display: block;
+}
+@keyframes ball-bounce {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-9px) rotate(90deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(180deg);
+  }
+  75% {
+    transform: translateY(-9px) rotate(270deg);
+  }
+  100% {
+    transform: translateY(0) rotate(360deg);
   }
 }
 .park-loader-text {

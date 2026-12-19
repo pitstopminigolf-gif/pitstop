@@ -4,7 +4,6 @@ import {
   GALERIA,
   JUEGA_HEAD,
   LOGO,
-  LOGO_ICON,
   NOSOTROS,
   PRECIOS,
   RESERVAR_HEAD,
@@ -13,6 +12,9 @@ import {
 } from "@/content/sections";
 import Link from "next/link";
 import { homeMetadata } from "@/lib/metadata";
+import IconBanderaGreenPs from "@/components/brand/icons/IconBanderaGreenPs";
+import IconGreenPutter from "@/components/brand/icons/IconGreenPutter";
+import PuttAnimation from "@/components/brand/PuttAnimation";
 import GameLauncher from "@/components/site/GameLauncher";
 import Hero from "@/components/site/Hero";
 import Photo from "@/components/site/Photo";
@@ -106,13 +108,15 @@ export default function Home() {
               <SectionHead {...JUEGA_HEAD} id="juega-titulo" />
               <GameLauncher />
             </div>
-            <img src={LOGO_ICON} alt="" width={227} height={240} loading="lazy" />
+            <PuttAnimation>
+              <IconGreenPutter width={320} />
+            </PuttAnimation>
           </div>
         </div>
         <div className="checkered" aria-hidden="true" />
       </section>
 
-      <Section tone="cream" id="reservar" head={RESERVAR_HEAD} className="form-section">
+      <Section tone="cream" id="reservar" head={{ ...RESERVAR_HEAD, icon: <IconBanderaGreenPs width={64} /> }} className="form-section">
         <ReservaForm />
       </Section>
 

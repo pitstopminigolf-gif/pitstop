@@ -8,6 +8,7 @@ import { ESCRIBENOS, RESERVAR } from "@/content/sections";
 import { HONEYPOT, todayMx, validateLead, type LeadErrors, type LeadType } from "@/lib/lead-schema";
 import { sendLead } from "@/lib/lead-client";
 import { scrollToTarget } from "@/lib/scroll";
+import IconBanderaGreenPs from "@/components/brand/icons/IconBanderaGreenPs";
 import { CloseIcon } from "./NavBar";
 
 // ---------- piezas ----------
@@ -188,6 +189,7 @@ export function ReservaForm() {
   if (sent)
     return (
       <div className="form-done" role="status" ref={done} tabIndex={-1}>
+        <IconBanderaGreenPs width={96} />
         <p>{RESERVAR.success}</p>
         <Link href="/" className="btn btn-secondary">
           {RESERVAR.back}

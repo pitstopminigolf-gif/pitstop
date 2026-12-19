@@ -4,6 +4,7 @@ import {
   BRAND,
   COMO_LLEGAR,
   HOME,
+  ICON_PUTTER,
   LOGO_ICON,
   PRECIOS,
   RESERVE_LINK,
@@ -18,7 +19,7 @@ import TodayHours from "./TodayHours";
 /** Fondo de una sección. Nunca dos seguidas del mismo tono. */
 export type Tone = "cream" | "sand" | "green" | "black";
 
-type Heading = { eyebrow: string; title: string; intro?: string };
+type Heading = { eyebrow: string; title: string; intro?: string; icon?: React.ReactNode };
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="eyebrow">
@@ -28,9 +29,10 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
 );
 
 /** Encabezado de sección: eyebrow, título (h2) e intro. */
-export function SectionHead({ eyebrow, title, intro, id }: Heading & { id?: string }) {
+export function SectionHead({ eyebrow, title, intro, icon, id }: Heading & { id?: string }) {
   return (
     <div className="section-head">
+      {icon && <div className="head-icon">{icon}</div>}
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 className="title-display" id={id}>
         {title}
@@ -128,7 +130,10 @@ export function PackageCard({ name, detail, image, cta, href }: (typeof EVENTOS.
     <li className="card package">
       <Photo {...image} sizes="(max-width: 759px) 100vw, 380px" />
       <div className="package-body">
-        <h3 className="title-card">{name}</h3>
+        <h3 className="title-card">
+          <img src={ICON_PUTTER} alt="" width={18} height={28} loading="lazy" />
+          {name}
+        </h3>
         <p>{detail}</p>
         <Link className="btn btn-primary" href={href}>
           {cta}

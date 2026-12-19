@@ -43,6 +43,7 @@ npm run build && npm start   # producción
 | Sistema de diseño (colores, tipografía, espacios, radios, sombras, movimiento) | `styles/tokens.css` |
 | Colores, luz y fuentes del parque 3D (mismos valores que los tokens CSS) | `lib/brand-tokens.ts` |
 | Logo oficial (no se edita) e ícono recortado de él con otro `viewBox` | `public/assets/brand/logo-header.svg`, `logo-icon.svg` |
+| Íconos de marca: quietos (SVG) y animados (componentes) | `public/assets/brand/icons/`, `components/brand/` |
 | Favicon e ícono de Apple (generados del PNG de marca) | `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` |
 | Texturas (pasto, pianos, concreto, letreros) | `lib/textures.ts` |
 | Escenario: cielo, luz, taller, árboles, conos | `components/park/Scene.tsx` |
