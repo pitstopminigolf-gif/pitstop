@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ESCRIBENOS, RESERVAR } from "@/content/sections";
 import { HONEYPOT, todayMx, validateLead, type LeadErrors, type LeadType } from "@/lib/lead-schema";
 import { sendLead } from "@/lib/lead-client";
+import { scrollToTarget } from "@/lib/scroll";
 import { CloseIcon } from "./NavBar";
 
 // ---------- piezas ----------
@@ -181,7 +182,7 @@ export function ReservaForm() {
   useEffect(() => {
     if (!sent) return;
     done.current?.focus({ preventScroll: true });
-    done.current?.scrollIntoView({ block: "center" });
+    scrollToTarget(done.current, "center");
   }, [sent]);
 
   if (sent)
@@ -255,7 +256,7 @@ export function ReservaForm() {
         />
       </Field>
       <Field id="r-comentarios" label="Comentarios" optional span={12}>
-        <textarea id="r-comentarios" name="comentarios" rows={2} maxLength={1000} onInput={grow} />
+        <textarea id="r-comentarios" name="comentarios" rows={2} data-lenis-prevent maxLength={1000} onInput={grow} />
       </Field>
       <Honeypot prefix="r" />
       <GeneralError errors={errors} fields={RESERVA_FIELDS} />
@@ -334,6 +335,7 @@ export function WhatsAppFab({ hidden }: { hidden: boolean }) {
           <div
             ref={box}
             className="fab-pop"
+            data-lenis-prevent
             role="dialog"
             aria-modal="false"
             aria-labelledby="wa-title"

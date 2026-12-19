@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import { LOGO_ICON, PARQUE, SECTIONS } from "@/content/sections";
+import { lockScroll, scrollToTarget } from "@/lib/scroll";
 import { CloseIcon } from "./NavBar";
 
 const HASH = "#jugar";
@@ -37,6 +38,8 @@ export default function GameLauncher() {
 
   const launch = () => {
     pushed.current = true;
+    // sin el ancla anterior: al regresar a una entrada con /#galeria, el navegador saltaría a la galería
+    if (location.hash) replaceHash("");
     history.pushState(null, "", HASH);
     setOpen(true);
   };
@@ -56,12 +59,14 @@ export default function GameLauncher() {
     if (!open) return;
     const root = document.documentElement;
     const opener = button.current;
+    const unlock = lockScroll();
     root.classList.add("game-open");
     return () => {
       root.classList.remove("game-open");
+      unlock();
       const id = goTo.current;
       goTo.current = null;
-      if (id) document.getElementById(id)?.scrollIntoView();
+      if (id) scrollToTarget(document.getElementById(id));
       else opener?.focus({ preventScroll: pushed.current });
     };
   }, [open]);
@@ -108,7 +113,7 @@ function GameDialog({ onClose, onSection }: { onClose: () => void; onSection: (i
   }, [onClose]);
 
   return (
-    <div ref={box} className="game-dialog" role="dialog" aria-modal="true" aria-label={PARQUE.dialog} tabIndex={-1}>
+    <div ref={box} className="game-dialog" data-lenis-prevent role="dialog" aria-modal="true" aria-label={PARQUE.dialog} tabIndex={-1}>
       <Game onSection={onSection} onReady={onReady} />
       <div className={`park-loader${ready ? " is-done" : ""}`} role="status">
         <img src={LOGO_ICON} alt="" width={68} height={72} />

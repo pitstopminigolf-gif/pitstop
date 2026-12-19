@@ -33,6 +33,7 @@ npm run build && npm start   # producción
 | Piezas de las páginas (secciones, tarjetas, galería) | `components/site/blocks.tsx`, `Photo.tsx` |
 | Estilos de las páginas y del footer | `styles/pages.css` |
 | Títulos, descripciones y tarjetas para compartir | `lib/metadata.ts`, `app/opengraph-image.tsx` |
+| Scroll suave (Lenis) | `components/site/SmoothScroll.tsx`, `lib/scroll.ts` |
 | Header y footer | `components/site/NavBar.tsx`, `Footer.tsx` |
 | Popup del juego (abrir, cerrar, carga del 3D) | `components/site/GameLauncher.tsx` |
 | Estado del juego | `components/park/Game.tsx` |

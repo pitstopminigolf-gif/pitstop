@@ -11,6 +11,7 @@ import "@/styles/pages.css";
 import { BRAND } from "@/content/sections";
 import { PALETTE } from "@/lib/brand-tokens";
 import SiteShell from "@/components/site/SiteShell";
+import SmoothScroll from "@/components/site/SmoothScroll";
 import Footer from "@/components/site/Footer";
 
 // title, description, canonical, Open Graph y Twitter de la landing y del aviso: lib/metadata.ts
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" data-scroll-behavior="smooth">
       <body>
+        <SmoothScroll />
         <SiteShell footer={<Footer />}>{children}</SiteShell>
       </body>
     </html>

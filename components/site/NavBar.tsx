@@ -108,7 +108,7 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
         </div>
       </header>
 
-      <div id="menu-movil" ref={menu} className="mobile-menu" hidden={!menuOpen}>
+      <div id="menu-movil" ref={menu} className="mobile-menu" data-lenis-prevent hidden={!menuOpen}>
         <nav aria-label="Principal (menú)">{links("mobile-links")}</nav>
         <Link href={RESERVE_LINK.href} className="btn btn-primary btn-block" onClick={close}>
           {RESERVE_LINK.label}

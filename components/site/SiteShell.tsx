@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { rememberUtm } from "@/lib/lead-client";
+import { lockScroll, scrollToTarget } from "@/lib/scroll";
 import NavBar from "./NavBar";
 import { WhatsAppFab } from "./forms";
 
@@ -22,10 +23,11 @@ function followAnchor(e: MouseEvent) {
   if (link.href !== location.href) history.pushState(null, "", link.href);
   // en el siguiente cuadro: el menú de celular ya se cerró y la página ya puede hacer scroll
   requestAnimationFrame(() => {
-    if (!section) return window.scrollTo({ top: 0 });
-    section.tabIndex = -1;
-    section.focus({ preventScroll: true });
-    section.scrollIntoView();
+    if (section) {
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+    }
+    scrollToTarget(section);
   });
 }
 
@@ -45,10 +47,12 @@ export default function SiteShell({ children, footer }: { children: React.ReactN
     if (!menuOpen) return;
     const root = document.documentElement;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const unlock = lockScroll();
     root.classList.add("menu-open");
     window.addEventListener("keydown", onKey);
     return () => {
       root.classList.remove("menu-open");
+      unlock();
       window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
