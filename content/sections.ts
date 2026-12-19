@@ -109,7 +109,7 @@ export const sectionById = (id: SectionId) => SECTIONS.find((s) => s.id === id)!
 export const RESERVAR_HEAD: Copy = {
   eyebrow: "Reservar",
   title: "Reserva ahora",
-  intro: "Déjanos tus datos y te confirmamos por WhatsApp. Rapidito, como cambio de llantas en pits.",
+  intro: "¿Listo para arrancar? Aparta tu lugar y te confirmamos por WhatsApp.",
 };
 
 /** Banner del juego (#juega). */
@@ -168,7 +168,7 @@ export const HORARIOS: { label: string; days: number[]; value: string }[] = [
 export const NOSOTROS = {
   image: { src: "/assets/images/nosotros.jpg", alt: "Amigos jugando minigolf en Pit Stop, junto a la pista de go-karts" },
   body: [
-    "Llegas, agarras tu putter y te avientas [18] hoyos con tu raza: amigos, pareja, familia o el compa que se cree profesional. No necesitas saber jugar. Si ya metiste una bola en este sitio, ya vas adelantado.",
+    "Llegas, agarras tu putter y te avientas 18 hoyos con tu raza: amigos, pareja, familia o el compa que se cree profesional. No necesitas saber jugar. Si ya metiste una bola en este sitio, ya vas adelantado.",
   ],
   pista: {
     title: "Curvas, rebotes y turbos",
@@ -177,7 +177,7 @@ export const NOSOTROS = {
     ],
   },
   facts: [
-    { label: "Hoyos", value: "[18]" },
+    { label: "Hoyos", value: "18" },
     { label: "Duración", value: "[45–60 min]" },
     { label: "Edad", value: "Para todos" },
   ] as Fact[],
