@@ -13,7 +13,7 @@ import { PALETTE } from "@/lib/brand-tokens";
 import SiteShell from "@/components/site/SiteShell";
 import Footer from "@/components/site/Footer";
 
-// title, description, canonical, Open Graph y Twitter de cada página: lib/metadata.ts
+// title, description, canonical, Open Graph y Twitter de la landing y del aviso: lib/metadata.ts
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),
   title: {
@@ -32,7 +32,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" data-scroll-behavior="smooth">
       <body>
         <SiteShell footer={<Footer />}>{children}</SiteShell>
       </body>

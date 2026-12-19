@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HOME, BRAND, pageById, sectionById, type PageId, type SectionId } from "@/content/sections";
+import { AVISO, BRAND, HOME } from "@/content/sections";
 import { assetExists } from "./assets";
 
 // si el cliente sube og-default.jpg se usa esa; si no, la que genera app/opengraph-image.tsx
@@ -23,8 +23,9 @@ export const homeMetadata: Metadata = {
   ...social("Pit Stop Mini Golf", HOME.metaDescription, "/"),
 };
 
-export function sectionMetadata(id: SectionId | PageId): Metadata {
-  const s = id === "reservar" || id === "juega" || id === "aviso-de-privacidad" ? pageById(id) : sectionById(id);
-  // metaTitle ya trae "| Pit Stop Mini Golf"
-  return { title: { absolute: s.metaTitle }, ...social(s.metaTitle, s.metaDescription, s.href) };
-}
+export const avisoMetadata: Metadata = {
+  title: { absolute: AVISO.metaTitle },
+  ...social(AVISO.metaTitle, AVISO.metaDescription, "/aviso-de-privacidad"),
+  // TODO: quitar el noindex (y agregar la página a app/sitemap.ts) cuando el aviso tenga los datos legales reales
+  robots: { index: false, follow: true },
+};

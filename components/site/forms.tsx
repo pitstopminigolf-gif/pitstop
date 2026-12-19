@@ -2,7 +2,7 @@
 
 // Formularios de contacto. Los dos registran el lead en /api/leads y después abren WhatsApp.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ESCRIBENOS, RESERVAR } from "@/content/sections";
 import { HONEYPOT, todayMx, validateLead, type LeadErrors, type LeadType } from "@/lib/lead-schema";
@@ -123,7 +123,12 @@ function useLeadForm(tipo: LeadType) {
     if (errors[name]) setErrors(({ [name]: _, ...rest }) => rest);
   };
 
-  return { errors, sending, sent, onSubmit, onChange };
+  const reset = useCallback(() => {
+    setSent(false);
+    setErrors({});
+  }, []);
+
+  return { errors, sending, sent, reset, onSubmit, onChange };
 }
 
 /** Error que no es de un campo visible (p. ej. el servidor rechazó la solicitud sin decir qué campo). */
@@ -138,18 +143,31 @@ function GeneralError({ errors, fields }: { errors: LeadErrors; fields: string[]
 const RESERVA_FIELDS = ["nombre", "telefono", "correo", "visita", "fecha", "hora", "personas", "privacidad"];
 const WA_FIELDS = ["nombre", "telefono", "privacidad"];
 
-// ---------- /reservar ----------
+// ---------- reserva (#reservar) ----------
 
 export function ReservaForm() {
-  const { errors, sending, sent, onSubmit, onChange } = useLeadForm("reserva");
+  const { errors, sending, sent, reset, onSubmit, onChange } = useLeadForm("reserva");
   const [minDate, setMinDate] = useState<string>();
   const [visita, setVisita] = useState("");
   useEffect(() => {
     setMinDate(todayMx());
-    // /reservar?tipo=cumpleanos|empresa|torneo|libre|otro llega con el tipo ya elegido
-    const tipo = new URLSearchParams(window.location.search).get("tipo") ?? "";
-    if (RESERVAR.visitTypes.some((t) => t.value === tipo)) setVisita(tipo);
-  }, []);
+    // ?tipo=cumpleanos|empresa|torneo|libre|otro llega con el tipo ya elegido
+    const pick = (search: string) => {
+      const tipo = new URLSearchParams(search).get("tipo") ?? "";
+      if (RESERVAR.visitTypes.some((t) => t.value === tipo)) setVisita(tipo);
+    };
+    pick(window.location.search);
+    // ya en la landing, los botones que llevan aquí cambian el tipo (aunque la URL sea la misma)
+    // y, si ya se había enviado una solicitud, vuelven a mostrar el formulario
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#reservar"]');
+      if (!link) return;
+      reset();
+      pick(link.search);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [reset]);
 
   // los comentarios empiezan en 2 líneas y crecen hasta 4
   const grow = (e: React.FormEvent<HTMLTextAreaElement>) => {

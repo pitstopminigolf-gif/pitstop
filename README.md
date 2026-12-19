@@ -1,14 +1,15 @@
 # pitstop
 
-Sitio de Pit Stop Mini Golf ([pitstopminigolf.com](https://pitstopminigolf.com)): sitio informativo con precios, horarios, eventos y reservas, más un minigolf 3D para jugar en línea en `/juega`.
+Sitio de Pit Stop Mini Golf ([pitstopminigolf.com](https://pitstopminigolf.com)): sitio informativo con precios, horarios, eventos y reservas, más un minigolf 3D para jugar en línea.
 
 Hecho con Next.js 16 (App Router) y React Three Fiber. Se publica en Vercel con cada push a `main`.
 
 ## Cómo funciona
 
-- **Inicio (`/`)**: página con scroll: video del lugar, horario de hoy, precios, eventos, nosotros, galería, banner del juego, cómo llegar y reserva.
-- **Páginas**: `/nosotros`, `/precios`, `/eventos`, `/galeria`, `/como-llegar`, `/reservar` y `/aviso-de-privacidad`. Todas estáticas, con header, footer y su propio title, description e imagen para compartir.
-- **Juego (`/juega`)**: el parque 3D. Es la única página que descarga three.js. Arrastra hacia atrás y suelta para tirar (con teclado: flechas y Enter). Los letreros, las banderas y el globo llevan a la página de la sección; al embocar se pasa al siguiente hoyo.
+- **Landing (`/`)**: toda la información en una página, con una sección por ancla: `#precios`, `#eventos`, `#nosotros`, `#galeria`, `#juega`, `#reservar` y `#como-llegar`.
+- **Juego**: el botón "Jugar ahora" lo abre en un popup a pantalla completa (`/#jugar`). three.js se descarga solo al abrirlo. Arrastra hacia atrás y suelta para tirar (con teclado: flechas y Enter). Los letreros, las banderas y el globo cierran el juego y llevan a su sección; al embocar se pasa al siguiente hoyo. Se cierra con el botón, con Esc o con "atrás".
+- **Aviso (`/aviso-de-privacidad`)**: única página aparte. Lleva `noindex` hasta tener los datos legales (`lib/metadata.ts`).
+- **URLs de antes** (`/precios`, `/eventos`, `/reservar`, `/juega`…): redirigen con 301 a su ancla (`next.config.mjs`).
 - **Fotos y video**: se suben a `public/assets/images` y `public/assets/video` con los nombres que dice el README de cada carpeta. Mientras falten, se ve un marco provisional. Hay que publicar de nuevo después de subirlos.
 - El sitio no tiene audio.
 
@@ -27,12 +28,13 @@ npm run build && npm start   # producción
 | Qué | Archivo |
 | --- | --- |
 | Textos, precios, horarios, WhatsApp, dirección, mapa, fotos, títulos SEO | `content/sections.ts` (lo que está entre `[corchetes]` falta confirmarlo) |
-| Inicio | `app/page.tsx`, `components/site/Hero.tsx` |
-| Páginas de cada sección | `app/*/page.tsx` |
-| Piezas de las páginas (secciones, tarjetas, galería, CTA) | `components/site/blocks.tsx`, `Photo.tsx` |
+| Landing | `app/page.tsx`, `components/site/Hero.tsx` |
+| Aviso de privacidad | `app/aviso-de-privacidad/page.tsx` |
+| Piezas de las páginas (secciones, tarjetas, galería) | `components/site/blocks.tsx`, `Photo.tsx` |
 | Estilos de las páginas y del footer | `styles/pages.css` |
 | Títulos, descripciones y tarjetas para compartir | `lib/metadata.ts`, `app/opengraph-image.tsx` |
 | Header y footer | `components/site/NavBar.tsx`, `Footer.tsx` |
+| Popup del juego (abrir, cerrar, carga del 3D) | `components/site/GameLauncher.tsx` |
 | Estado del juego | `components/park/Game.tsx` |
 | Forma de cada green (bardas, llantas, agua, arena, turbos) | `lib/holes.ts` |
 | Ubicación de los greens, letreros y taller en el parque | `lib/world.ts` |
@@ -52,7 +54,7 @@ npm run build && npm start   # producción
 
 Todo contacto pasa por un registro antes de abrir WhatsApp:
 
-- `/reservar`: formulario de solicitud (el botón "Reservar" del header lleva ahí). Acepta `?tipo=libre|cumpleanos|empresa|torneo|otro` para llegar con el tipo de visita ya elegido (los paquetes de Eventos lo usan).
+- `/#reservar`: formulario de solicitud (el botón "Reserva ahora" del header lleva ahí). Acepta `/?tipo=libre|cumpleanos|empresa|torneo|otro#reservar` para llegar con el tipo de visita ya elegido (los paquetes de Eventos lo usan).
 - Botón flotante "Escríbenos": mini formulario con nombre y teléfono.
 
 Los dos hacen `POST /api/leads`, que valida en servidor y llama a `saveLead()` en `lib/leads.ts`. Hoy `saveLead()` solo escribe el lead en los logs de Vercel (busca `[lead]`); ahí van los TODO de base de datos y correo con Resend. Después del POST se abre WhatsApp con el mensaje prellenado, aunque la API falle. Al registrarse con éxito se hace `dataLayer.push({ event: "generate_lead", lead_type })` para GA4 / Meta Pixel.

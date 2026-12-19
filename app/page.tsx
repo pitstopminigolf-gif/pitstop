@@ -1,20 +1,34 @@
+import {
+  BRAND,
+  EVENTOS,
+  GALERIA,
+  JUEGA_HEAD,
+  LOGO,
+  LOGO_ICON,
+  NOSOTROS,
+  PRECIOS,
+  RESERVAR_HEAD,
+  RESERVE_LINK,
+  sectionById,
+} from "@/content/sections";
 import Link from "next/link";
-import { BRAND, EVENTOS, GALERIA, HOME, LOGO, LOGO_ICON, NOSOTROS, pageById, sectionById } from "@/content/sections";
 import { homeMetadata } from "@/lib/metadata";
+import GameLauncher from "@/components/site/GameLauncher";
 import Hero from "@/components/site/Hero";
 import Photo from "@/components/site/Photo";
 import {
-  CtaBand,
   Directions,
   Facts,
   GalleryGrid,
   InfoStrip,
   PackageCard,
+  Paragraphs,
   PriceGrid,
   PromoList,
   Section,
   SectionHead,
 } from "@/components/site/blocks";
+import { ReservaForm } from "@/components/site/forms";
 
 export const metadata = homeMetadata;
 
@@ -39,9 +53,8 @@ const head = (id: Parameters<typeof sectionById>[0]) => {
   return { eyebrow, title, intro };
 };
 
+// Toda la información del sitio vive aquí: cada sección es un ancla del menú.
 export default function Home() {
-  const juega = pageById("juega");
-  const { links } = HOME;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -51,10 +64,8 @@ export default function Home() {
 
       <Section tone="cream" id="precios" head={head("precios")}>
         <PriceGrid />
+        <h3 className="title-sub">{PRECIOS.promosTitle}</h3>
         <PromoList />
-        <Link className="more-link" href="/precios">
-          {links.precios}
-        </Link>
       </Section>
 
       <Section tone="green" id="eventos" head={head("eventos")}>
@@ -64,48 +75,50 @@ export default function Home() {
           ))}
         </ul>
         <Facts items={EVENTOS.facts} label="Datos de los eventos" />
-      </Section>
-
-      <Section tone="cream">
-        <div className="two-col is-centered">
-          <Photo {...NOSOTROS.image} sizes="(max-width: 899px) 100vw, 560px" />
-          <div>
-            <SectionHead {...head("nosotros")} intro={HOME.nosotros} />
-            <Link className="more-link" href="/nosotros">
-              {links.nosotros}
-            </Link>
-          </div>
+        <div className="actions">
+          <Link className="btn btn-primary" href={RESERVE_LINK.href}>
+            {EVENTOS.cta}
+          </Link>
         </div>
       </Section>
 
-      <Section tone="sand" id="galeria" head={{ ...head("galeria"), intro: undefined }}>
-        <GalleryGrid photos={GALERIA.photos.slice(0, 6)} />
-        <Link className="more-link" href="/galeria">
-          {links.galeria}
-        </Link>
+      <Section tone="cream" id="nosotros" head={head("nosotros")}>
+        <div className="two-col is-centered">
+          <Photo {...NOSOTROS.image} sizes="(max-width: 899px) 100vw, 560px" />
+          <div className="prose">
+            <Paragraphs items={NOSOTROS.body} />
+            <h3>{NOSOTROS.pista.title}</h3>
+            <Paragraphs items={NOSOTROS.pista.body} />
+          </div>
+        </div>
+        <Facts items={NOSOTROS.facts} label="Datos de la visita" />
       </Section>
 
-      <div className="game-banner">
+      <Section tone="sand" id="galeria" head={head("galeria")}>
+        <GalleryGrid photos={GALERIA.photos} />
+      </Section>
+
+      <section id="juega" className="tone-black" aria-labelledby="juega-titulo">
         <div className="checkered" aria-hidden="true" />
-        <Section tone="black">
-          <div className="game-banner-row">
+        <div className="section">
+          <div className="container game-banner-row">
             <div>
-              <SectionHead eyebrow={juega.eyebrow} title={juega.title} intro={juega.intro} />
-              <Link className="btn btn-primary" href="/juega">
-                {links.juega}
-              </Link>
+              <SectionHead {...JUEGA_HEAD} id="juega-titulo" />
+              <GameLauncher />
             </div>
             <img src={LOGO_ICON} alt="" width={227} height={240} loading="lazy" />
           </div>
-        </Section>
+        </div>
         <div className="checkered" aria-hidden="true" />
-      </div>
+      </section>
 
-      <Section tone="cream" id="como-llegar" head={head("como-llegar")}>
-        <Directions />
+      <Section tone="cream" id="reservar" head={RESERVAR_HEAD} className="form-section">
+        <ReservaForm />
       </Section>
 
-      <CtaBand />
+      <Section tone="sand" id="como-llegar" head={head("como-llegar")}>
+        <Directions />
+      </Section>
     </>
   );
 }

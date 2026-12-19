@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, FOOTER, LOGO_ICON, NAV, SOCIAL } from "@/content/sections";
+import { BRAND, FOOTER, JUEGA_HEAD, LOGO_ICON, NAV, RESERVE_LINK, SOCIAL } from "@/content/sections";
 import { WhatsAppButton } from "./forms";
 
 export default function Footer() {
@@ -19,7 +19,7 @@ export default function Footer() {
         <nav aria-label="Pie de página">
           <h2>Navegación</h2>
           <ul className="footer-nav">
-            {[{ href: "/", label: "Inicio" }, ...NAV, { href: "/reservar", label: "Reservar" }].map((l) => (
+            {[{ href: "/", label: "Inicio" }, ...NAV, { href: "/#juega", label: JUEGA_HEAD.eyebrow }, RESERVE_LINK].map((l) => (
               <li key={l.href}>
                 <Link href={l.href}>{l.label}</Link>
               </li>

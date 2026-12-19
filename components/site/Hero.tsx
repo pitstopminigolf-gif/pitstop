@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HOME } from "@/content/sections";
+import { HOME, RESERVE_LINK } from "@/content/sections";
 import { assetExists } from "@/lib/assets";
 import HeroVideo from "./HeroVideo";
 
@@ -11,7 +11,7 @@ const ifExists = (src: string) => (assetExists(src) ? src : undefined);
 
 /** Primera pantalla del home: video del lugar. Sin archivos todavía, fondo provisional verde → negro (CSS). */
 export default function Hero() {
-  const { eyebrow, title, text, cta, ctaEvents } = HOME.hero;
+  const { eyebrow, title, text, ctaEvents } = HOME.hero;
   const poster = ifExists(POSTER);
   const desktop = ifExists(VIDEO);
   const mobile = ifExists(VIDEO_SM);
@@ -27,10 +27,10 @@ export default function Hero() {
         <h1 id="hero-titulo">{title}</h1>
         <p className="hero-text">{text}</p>
         <div className="actions">
-          <Link className="btn btn-primary" href="/reservar">
-            {cta}
+          <Link className="btn btn-primary" href={RESERVE_LINK.href}>
+            {RESERVE_LINK.label}
           </Link>
-          <Link className="btn btn-outline" href="/eventos">
+          <Link className="btn btn-outline" href="/#eventos">
             {ctaEvents}
           </Link>
         </div>

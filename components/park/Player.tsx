@@ -114,7 +114,7 @@ export default function Player({
     const key = (e: KeyboardEvent) => {
       if (!ready()) return;
       // Enter o espacio sobre un link o botón de la interfaz no tiran la bola
-      if ((e.target as HTMLElement)?.closest?.("a, button, input, textarea, select, [role=dialog]")) return;
+      if ((e.target as HTMLElement)?.closest?.("a, button, input, textarea, select")) return;
       const s = sim.current!;
       let used = true;
       if (e.key === "ArrowLeft") s.aimAngle -= e.shiftKey ? 0.02 : 0.07;

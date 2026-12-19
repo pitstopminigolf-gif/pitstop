@@ -26,11 +26,20 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
-/* los anclajes y el foco no quedan debajo del header fijo */
-html {
-  scroll-padding-top: calc(var(--nav-total) + var(--space-4));
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
-html.menu-open {
+/* las anclas y el foco no quedan debajo del header fijo */
+.page :is(section[id], a, button, input, select, textarea) {
+  scroll-margin-top: calc(var(--nav-total) + var(--space-2));
+}
+/* recibe el foco al llegar por un link, para que Tab siga desde ahí */
+.page section[id]:focus {
+  outline: none;
+}
+html:is(.menu-open, .game-open) {
   overflow: hidden;
 }
 body {
@@ -61,12 +70,41 @@ img {
   max-width: 100%;
 }
 
-/* ---------- juego (/juega) ---------- */
-/* ocupa la pantalla completa debajo del header; el footer queda después */
-.game {
-  position: relative;
-  height: calc(100svh - var(--nav-total));
+/* ---------- juego (popup) ---------- */
+/* con el juego abierto no se ve ni recibe foco nada de la página (conserva su lugar y su scroll) */
+html.game-open :is(.nav, .page, .fab-wrap, .skip-link) {
+  visibility: hidden;
+}
+.game-dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 100dvw;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: var(--black);
+  color: var(--text);
+  --focus-color: var(--cream);
+}
+.game-dialog:focus {
+  outline: none;
+}
+.icon-btn.game-close {
+  position: absolute;
+  top: max(var(--space-4), env(safe-area-inset-top));
+  right: max(var(--space-4), env(safe-area-inset-right));
+  z-index: 30;
+  width: var(--hit);
+  height: var(--hit);
+  background: var(--cream);
+  box-shadow: var(--shadow-md);
+}
+.game {
+  position: absolute;
+  inset: 0;
 }
 /* el parque no hace scroll, zoom ni rebote: todos los gestos son del juego */
 .park {
@@ -93,18 +131,14 @@ img {
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  background: var(--bg);
+  background: var(--black);
+  color: var(--cream);
   transition: opacity var(--dur-modal) var(--ease-out), visibility 0s var(--dur-modal);
   pointer-events: none;
 }
 .park-loader.is-done {
   opacity: 0;
   visibility: hidden;
-}
-.park-loader-logo {
-  display: block;
-  width: var(--loader-logo);
-  height: auto;
 }
 .park-loader-bar {
   width: var(--loader-bar-w);
@@ -123,7 +157,6 @@ img {
   font-weight: var(--fw-medium);
   font-size: var(--fs-small);
   line-height: var(--lh-small);
-  color: var(--text-muted);
 }
 
 /* globo de diálogo sobre el letrero del hoyo activo (drei Html): tamaño fijo en pantalla,
@@ -348,22 +381,12 @@ img {
   white-space: nowrap;
 }
 .nav-links a:hover,
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current] {
   text-decoration-line: underline;
   text-decoration-color: var(--red-500);
 }
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current] {
   color: var(--green-700);
-}
-.nav-badge {
-  margin-left: var(--eyebrow-gap);
-  padding: var(--badge-pad);
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--text);
-  font-size: var(--fs-badge);
-  line-height: var(--lh-small);
-  font-weight: var(--fw-bold);
 }
 .nav-actions {
   display: flex;
@@ -410,7 +433,7 @@ img {
   text-underline-offset: var(--underline-offset);
   text-decoration-thickness: var(--underline-w);
 }
-.mobile-links a[aria-current="page"] {
+.mobile-links a[aria-current] {
   color: var(--green-700);
   text-decoration-line: underline;
   text-decoration-color: var(--red-500);
@@ -437,11 +460,9 @@ img {
 }
 @media (max-width: 759.98px) {
   .nav {
+    gap: var(--space-3);
     padding-left: max(var(--space-4), env(safe-area-inset-left));
     padding-right: max(var(--space-4), env(safe-area-inset-right));
-  }
-  .park-loader-logo {
-    width: var(--loader-logo-sm);
   }
 }
 
@@ -475,7 +496,6 @@ img {
   color: var(--text-muted);
 }
 .toast {
-  bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--fab-h) + var(--space-4));
   animation: none;
 }
 @keyframes rise {
@@ -745,13 +765,6 @@ img {
   }
   .fab-pop .btn {
     height: var(--input-h);
-  }
-  /* el aviso de cómo tirar no queda debajo del botón */
-  .hint {
-    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--fab-size-sm) + var(--space-3));
-  }
-  .toast {
-    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--fab-size-sm) + var(--space-4));
   }
 }
 

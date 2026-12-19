@@ -1,16 +1,13 @@
 "use client";
 
-// Estado del juego de /juega. Es el único lugar que carga el parque 3D (three.js y R3F).
+// Estado del juego. Carga el parque 3D (three.js y R3F): solo se importa de forma dinámica, al abrir el popup
+// (components/site/GameLauncher.tsx).
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { HOLES } from "@/lib/holes";
-import { LOGO, PARQUE, SECTIONS } from "@/content/sections";
+import { PARQUE } from "@/content/sections";
+import Park from "./Park";
 import type { Mode, SimState } from "./sim";
-
-// El parque es 100 % WebGL: se carga solo en el navegador, y después de la primera pintura.
-const Park = dynamic(() => import("./Park"), { ssr: false });
 
 const NEXT_HOLE_DELAY = 1400; // ms que se celebra el hoyo antes de pasar al siguiente
 
@@ -33,39 +30,22 @@ const freshSim = (): SimState => ({
   settling: true,
 });
 
-export default function Game() {
-  const router = useRouter();
+export default function Game({
+  onSection,
+  onReady,
+}: {
+  onSection: (i: number) => void; // letreros, globo, banderas y taller: estable (Player registra eventos con ella)
+  onReady: () => void; // ya se dibujó el primer cuadro
+}) {
   const sim = useRef<SimState>(freshSim());
   const [mode, setModeState] = useState<Mode>("intro");
   const [hole, setHole] = useState(0);
   const [shots, setShots] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
-  const [parkOn, setParkOn] = useState(false); // ya se pidió el código del 3D
-  const [parkReady, setParkReady] = useState(false); // ya se dibujó el primer cuadro
   const toastTimer = useRef(0);
   const nextTimer = useRef(0);
 
-  // el 3D (three.js) se pide cuando la página ya cargó y el navegador está libre:
-  // la barra y la pantalla de carga pintan primero y la descarga no compite con ellas
-  useEffect(() => {
-    let idle = 0;
-    let timer = 0;
-    const start = () => {
-      // Safari no tiene requestIdleCallback
-      if (typeof window.requestIdleCallback === "function")
-        idle = window.requestIdleCallback(() => setParkOn(true), { timeout: 1500 });
-      else timer = window.setTimeout(() => setParkOn(true), 200);
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
-    return () => {
-      window.removeEventListener("load", start);
-      if (idle) window.cancelIdleCallback(idle);
-      clearTimeout(timer);
-    };
-  }, []);
-
-  // al salir de la página: sin temporizadores pendientes ni el cursor de mano que pone un letrero
+  // al cerrar: sin temporizadores pendientes ni el cursor de mano que pone un letrero
   useEffect(
     () => () => {
       clearTimeout(toastTimer.current);
@@ -97,9 +77,6 @@ export default function Game() {
   }, []);
 
   // callbacks estables: Player registra sus eventos de entrada con ellos
-  const onReady = useCallback(() => setParkReady(true), []);
-  // letreros, globo, banderas y taller llevan a la página real de la sección
-  const onSection = useCallback((i: number) => router.push(SECTIONS[i].href), [router]);
   const onIntroDone = useCallback(() => {
     if (sim.current.mode !== "intro") return;
     sim.current.mode = "play";
@@ -118,24 +95,16 @@ export default function Game() {
 
   return (
     <div className="game">
-      {parkOn && (
-        <Park
-          sim={sim}
-          onSection={onSection}
-          onIntroDone={onIntroDone}
-          onSunk={onSunk}
-          onWater={onWater}
-          onShot={onShot}
-          onReady={onReady}
-          activeHole={hole}
-        />
-      )}
-      {/* pantalla de carga ligera (solo HTML y CSS) mientras llega el 3D */}
-      <div className={`park-loader${parkReady ? " is-done" : ""}`} aria-hidden="true">
-        <img className="park-loader-logo" src={LOGO} alt="" width={240} height={54} />
-        <span className="park-loader-bar" />
-        <span className="park-loader-text">{PARQUE.loading}</span>
-      </div>
+      <Park
+        sim={sim}
+        onSection={onSection}
+        onIntroDone={onIntroDone}
+        onSunk={onSunk}
+        onWater={onWater}
+        onShot={onShot}
+        onReady={onReady}
+        activeHole={hole}
+      />
 
       {mode === "play" && shots === 0 && (
         <p className="hint">

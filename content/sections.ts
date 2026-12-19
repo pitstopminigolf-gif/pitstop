@@ -1,4 +1,4 @@
-// Todo el texto del sitio vive aquí. Cada sección es una página y un green del juego de /juega.
+// Todo el texto del sitio vive aquí. Cada sección de la landing es un ancla (/#precios) y un green del juego.
 // Voz de la marca (amigable, regia, competitiva y medio mamona) en títulos, intros y mensajes;
 // botones, etiquetas y metadatos van claros.
 // Lo que está entre [corchetes] es información pendiente de confirmar con el cliente.
@@ -34,144 +34,97 @@ export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination
   `${BRAND.name} ${BRAND.tagline}, ${BRAND.address}, ${BRAND.city}`,
 )}`;
 
-/** Encabezado y metadatos de una página. */
+/** Encabezado de una sección. */
 type Copy = {
   eyebrow: string; // nombre de la sección, arriba del título
-  title: string; // título de la página (Passion One, mayúsculas)
+  title: string; // título de la sección (Passion One, mayúsculas)
   intro: string; // una o dos líneas debajo del título
-  metaTitle: string; // <title> completo
-  metaDescription: string; // 140 a 160 caracteres, tono claro
 };
 
 export type SectionId = "nosotros" | "precios" | "eventos" | "galeria" | "como-llegar";
 
 export type Section = Copy & {
   id: SectionId;
-  href: `/${SectionId}`;
+  href: `/#${SectionId}`;
   hole: number; // número del green en el parque (1 a 5)
   name: string; // nombre corto: letrero del green
-  navLabel: string; // texto en la barra de navegación
 };
 
 export const SECTIONS: Section[] = [
   {
     id: "nosotros",
-    href: "/nosotros",
+    href: "/#nosotros",
     hole: 1,
     name: "Nosotros",
-    navLabel: "Nosotros",
     eyebrow: "Nosotros",
     title: "Te contamos qué onda",
     intro: "Un minigolf en Santiago, N.L., pegadito a la pista de go-karts. Aquí la carrera hace pit stop y empieza el juego.",
-    metaTitle: "Nosotros | Pit Stop Mini Golf, Santiago N.L.",
-    metaDescription:
-      "Conoce Pit Stop Mini Golf, el minigolf junto a la pista de go-karts en Santiago, Nuevo León. Un plan para jugar con amigos, pareja o familia, sin saber jugar.",
   },
   {
     id: "precios",
-    href: "/precios",
+    href: "/#precios",
     hole: 2,
     name: "Precios",
-    navLabel: "Precios y promos",
     eyebrow: "Precios y promos",
     title: "Lo que cuesta ganarle a tus compas",
     intro: "Precio por persona, con putter y bola incluidos. El orgullo que pierdas ya corre por tu cuenta.",
-    metaTitle: "Precios y promociones | Pit Stop Mini Golf",
-    metaDescription:
-      "Precios de Pit Stop Mini Golf en Santiago, Nuevo León: entrada general, niños, revancha y grupos. Putter y bola incluidos. Consulta las promos de la semana.",
   },
   {
     id: "eventos",
-    href: "/eventos",
+    href: "/#eventos",
     hole: 3,
     name: "Eventos",
-    navLabel: "Eventos",
     eyebrow: "Eventos",
     title: "Tú traes a la raza, nosotros la pista",
     intro: "Cumpleaños, salidas de la chamba o torneos entre compas. Nosotros llevamos el marcador y la premiación.",
-    metaTitle: "Cumpleaños, empresas y torneos | Pit Stop Mini Golf",
-    metaDescription:
-      "Celebra cumpleaños, salidas de empresa y torneos en Pit Stop Mini Golf, Santiago, Nuevo León. Llevamos el marcador y la premiación. Cotiza tu evento en línea.",
   },
   {
     id: "galeria",
-    href: "/galeria",
+    href: "/#galeria",
     hole: 4,
     name: "Galería",
-    navLabel: "Galería",
     eyebrow: "Galería",
     title: "Así se pone",
     intro: "Fotos de la pista, de la raza y de una que otra cara de “no puede ser”.",
-    metaTitle: "Galería | Pit Stop Mini Golf",
-    metaDescription:
-      "Fotos de Pit Stop Mini Golf en Santiago, Nuevo León: la pista, los hoyos, cumpleaños, torneos y visitas de amigos y familias junto a la pista de go-karts.",
   },
   {
     id: "como-llegar",
-    href: "/como-llegar",
+    href: "/#como-llegar",
     hole: 5,
     name: "Cómo llegar",
-    navLabel: "Cómo llegar",
     eyebrow: "Cómo llegar",
     title: "Aquí nos vemos",
     intro: "En Santiago, N.L., a un lado de la pista de go-karts. Si oyes motores y ves cascos, ya llegaste.",
-    metaTitle: "Cómo llegar | Pit Stop Mini Golf en Santiago, N.L.",
-    metaDescription:
-      "Dirección, horarios y mapa de Pit Stop Mini Golf en Santiago, Nuevo León, a un lado de la pista de go-karts. Abre la ruta en Google Maps o reserva tu horario.",
   },
 ];
 
 export const sectionById = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
 
-// ---------- páginas que no son un green ----------
+// ---------- secciones que no son un green ----------
 
-export type PageId = "reservar" | "juega" | "aviso-de-privacidad";
-
-export type Page = Copy & {
-  id: PageId;
-  href: `/${PageId}`;
+/** Encabezado del formulario (#reservar). */
+export const RESERVAR_HEAD: Copy = {
+  eyebrow: "Reservar",
+  title: "Reserva ahora",
+  intro: "Déjanos tus datos y te confirmamos por WhatsApp. Rapidito, como cambio de llantas en pits.",
 };
 
-export const PAGES: Page[] = [
-  {
-    id: "reservar",
-    href: "/reservar",
-    eyebrow: "Reservar",
-    title: "Reserva ahora",
-    intro: "Déjanos tus datos y te confirmamos por WhatsApp. Rapidito, como cambio de llantas en pits.",
-    metaTitle: "Reserva ahora | Pit Stop Mini Golf",
-    metaDescription:
-      "Reserva en Pit Stop Mini Golf, Santiago, Nuevo León: juego libre, cumpleaños, empresas o torneos. Elige fecha, hora y personas y te confirmamos por WhatsApp.",
-  },
-  {
-    id: "juega",
-    href: "/juega",
-    eyebrow: "Juega en línea",
-    title: "¿Te crees muy bueno?",
-    intro: "Échate unos hoyos en nuestra versión online, desde tu celular o tu compu.",
-    metaTitle: "Juega en línea | Pit Stop Mini Golf",
-    metaDescription:
-      "Juega minigolf en línea gratis con Pit Stop Mini Golf: cinco hoyos en 3D con rebotes, turbos y agua, desde tu celular o tu computadora, sin descargar nada.",
-  },
-  {
-    id: "aviso-de-privacidad",
-    href: "/aviso-de-privacidad",
-    eyebrow: "Legal",
-    title: "Aviso de privacidad",
-    intro: "Cómo cuidamos tus datos.",
-    metaTitle: "Aviso de privacidad | Pit Stop Mini Golf",
-    metaDescription:
-      "Aviso de privacidad de Pit Stop Mini Golf: qué datos personales recabamos, para qué los usamos, con quién los compartimos y cómo ejercer tus derechos ARCO.",
-  },
-];
+/** Banner del juego (#juega). */
+export const JUEGA_HEAD: Copy = {
+  eyebrow: "Juega en línea",
+  title: "¿Te crees muy bueno?",
+  intro: "Échate unos hoyos en nuestra versión online, desde tu celular o tu compu.",
+};
 
-export const pageById = (id: PageId) => PAGES.find((p) => p.id === id)!;
+// ---------- navegación ----------
 
-/** Links del header, del menú de celular y del footer. `badge`: chip verde junto al nombre. */
-export const NAV: { href: string; label: string; badge?: string }[] = [
-  ...SECTIONS.map((s) => ({ href: s.href, label: s.navLabel })),
-  { href: "/juega", label: "Juega", badge: "Nuevo" },
-];
+export const RESERVE_LINK = { href: "/#reservar", label: "Reserva ahora" };
+
+/** Links del header, del menú de celular y del footer, en el orden de la landing. */
+export const NAV = (["precios", "eventos", "nosotros", "galeria", "como-llegar"] as const).map((id) => {
+  const { href, name } = sectionById(id);
+  return { id, href, label: name };
+});
 
 // ---------- inicio ----------
 
@@ -182,7 +135,6 @@ export const HOME = {
     eyebrow: "Santiago, N.L. · Junto a la pista de go-karts",
     title: "Take a Pit Stop",
     text: "Minigolf de 18 hoyos para jugar con tu raza. Curvas, rebotes y una que otra cara de “no puede ser”.",
-    cta: "Reserva ahora",
     ctaEvents: "Cotiza tu evento",
   },
   info: {
@@ -193,21 +145,6 @@ export const HOME = {
     where: "Dónde",
     whereValue: "Santiago, N.L., junto a los go-karts",
   },
-  nosotros:
-    "Un minigolf en Santiago, N.L., pegadito a la pista de go-karts. Aquí la carrera hace pit stop y empieza el juego. Llegas, agarras tu putter y te avientas [18] hoyos con tu raza.",
-  links: {
-    precios: "Ver todos los precios",
-    nosotros: "Conócenos",
-    galeria: "Ver galería",
-    juega: "Jugar ahora",
-  },
-};
-
-/** Franja roja al final del home y de las páginas. */
-export const CTA_FINAL = {
-  title: "¿Listo para arrancar?",
-  text: "Aparta tu lugar y te confirmamos por WhatsApp.",
-  button: "Reserva ahora",
 };
 
 export const FOOTER = {
@@ -223,7 +160,7 @@ export const HORARIOS: { label: string; days: number[]; value: string }[] = [
   { label: "Viernes a domingo", days: [5, 6, 0], value: "[00:00 – 00:00]" },
 ];
 
-// ---------- contenido de cada página ----------
+// ---------- contenido de cada sección ----------
 
 export const NOSOTROS = {
   image: { src: "/assets/images/nosotros.jpg", alt: "Amigos jugando minigolf en Pit Stop, junto a la pista de go-karts" },
@@ -261,21 +198,21 @@ export const EVENTOS = {
       image: { src: "/assets/images/eventos-cumpleanos.jpg", alt: "Festejo de cumpleaños en la pista de minigolf" },
       detail: "Para el festejado que no piensa perder ni en su día.",
       cta: "Cotizar cumpleaños",
-      href: "/reservar?tipo=cumpleanos",
+      href: "/?tipo=cumpleanos#reservar",
     },
     {
       name: "Empresas",
       image: { src: "/assets/images/eventos-empresas.jpg", alt: "Equipo de trabajo jugando minigolf en una salida de empresa" },
       detail: "Team building del bueno: nadie va a extrañar la junta.",
       cta: "Cotizar para mi empresa",
-      href: "/reservar?tipo=empresa",
+      href: "/?tipo=empresa#reservar",
     },
     {
       name: "Torneos",
       image: { src: "/assets/images/eventos-torneos.jpg", alt: "Jugadores en un torneo de minigolf con bandera a cuadros" },
       detail: "Marcador oficial y bandera a cuadros para el que se lleve el primer lugar.",
       cta: "Armar un torneo",
-      href: "/reservar?tipo=torneo",
+      href: "/?tipo=torneo#reservar",
     },
   ],
   facts: [
@@ -286,7 +223,7 @@ export const EVENTOS = {
 };
 
 export const GALERIA = {
-  // El home muestra las primeras 6. Mientras no exista el archivo en /public se ve un marco provisional.
+  // Mientras no exista el archivo en /public se ve un marco provisional.
   // TODO: ajustar los textos alternativos a las fotos reales.
   photos: [
     { src: "/assets/images/galeria-01.jpg", alt: "El campo completo de Pit Stop Mini Golf" },
@@ -315,7 +252,7 @@ export const COMO_LLEGAR = {
 // ---------- reservas ----------
 
 export const RESERVAR = {
-  // value (también para /reservar?tipo=…) → texto que se muestra y que llega en el lead
+  // value (también para /?tipo=…#reservar) → texto que se muestra y que llega en el lead
   visitTypes: [
     { value: "libre", label: "Juego libre" },
     { value: "cumpleanos", label: "Cumpleaños" },
@@ -355,24 +292,31 @@ export const ESCRIBENOS = {
   success: "¡Listo! Te abrimos WhatsApp.",
 };
 
-// ---------- juego (/juega) ----------
+// ---------- juego (popup) ----------
 
 export const PARQUE = {
   hint: "Jala la bola hacia atrás y suelta.",
   hint2: "Toca un letrero para conocer más del lugar.",
   water: "¡Al agua! Esa sí cuenta. Tira otra vez.",
   sunk: "¡Adentro! Eso estuvo machín.",
-  loading: "Calentando motores…",
+  loading: "Calentando el putter…",
+  play: "Jugar ahora",
+  dialog: "Juego Pit Stop Mini Golf",
+  close: "Cerrar juego",
   bubble: "Clic y conoce más",
   bubbleTouch: "Toca y conoce más",
 };
 
 // ---------- aviso de privacidad ----------
-// Estructura estándar de aviso integral (LFPDPPP). Debe revisarlo un abogado antes de publicarse.
+// Texto base simplificado. Debe revisarlo un abogado. Al completar los datos, quitar el noindex en lib/metadata.ts.
 
 export const AVISO = {
-  company: "[Razón social]",
-  address: "[Domicilio completo: calle, número, colonia, código postal, municipio, estado]",
-  email: "[correo@pitstopminigolf.com]",
-  updated: "[Fecha de última actualización]",
+  title: "Aviso de privacidad",
+  metaTitle: "Aviso de privacidad | Pit Stop Mini Golf",
+  metaDescription:
+    "Aviso de privacidad de Pit Stop Mini Golf: qué datos personales recabamos, para qué los usamos y cómo ejercer tus derechos ARCO.",
+  company: "[RAZÓN SOCIAL]",
+  address: "[DOMICILIO]",
+  email: "[CORREO DE CONTACTO]",
+  updated: "[FECHA DE ACTUALIZACIÓN]",
 };

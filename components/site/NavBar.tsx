@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LOGO, LOGO_ICON, NAV } from "@/content/sections";
+import { LOGO, LOGO_ICON, NAV, RESERVE_LINK } from "@/content/sections";
 
 export const CloseIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -11,8 +11,31 @@ export const CloseIcon = () => (
   </svg>
 );
 
+const ACTIVE_LINE = "-40% 0px -60% 0px"; // la sección activa es la que cruza esta línea de la pantalla
+
+/** Id de la sección a la vista (null en el hero y en otras páginas). */
+function useActiveSection(pathname: string) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries)
+          setActive((a) => (isIntersecting ? target.id : a === target.id ? null : a));
+      },
+      { rootMargin: ACTIVE_LINE },
+    );
+    document.querySelectorAll("main section[id]").forEach((s) => io.observe(s));
+    return () => {
+      io.disconnect();
+      setActive(null);
+    };
+  }, [pathname]);
+  return active;
+}
+
 export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (open: boolean) => void }) {
   const pathname = usePathname();
+  const active = useActiveSection(pathname);
   const burger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
@@ -38,9 +61,8 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
     <ul className={className}>
       {NAV.map((l) => (
         <li key={l.href}>
-          <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined} onClick={close}>
+          <Link href={l.href} aria-current={active === l.id ? "true" : undefined} onClick={close}>
             {l.label}
-            {l.badge && <span className="nav-badge">{l.badge}</span>}
           </Link>
         </li>
       ))}
@@ -63,8 +85,8 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
         </nav>
 
         <div className="nav-actions">
-          <Link href="/reservar" className="btn btn-primary nav-cta" aria-current={pathname === "/reservar" ? "page" : undefined} onClick={close}>
-            Reservar
+          <Link href={RESERVE_LINK.href} className="btn btn-primary nav-cta" onClick={close}>
+            {RESERVE_LINK.label}
           </Link>
           <button
             ref={burger}
@@ -88,8 +110,8 @@ export default function NavBar({ menuOpen, setMenuOpen }: { menuOpen: boolean; s
 
       <div id="menu-movil" ref={menu} className="mobile-menu" hidden={!menuOpen}>
         <nav aria-label="Principal (menú)">{links("mobile-links")}</nav>
-        <Link href="/reservar" className="btn btn-primary btn-block" onClick={close}>
-          Reserva ahora
+        <Link href={RESERVE_LINK.href} className="btn btn-primary btn-block" onClick={close}>
+          {RESERVE_LINK.label}
         </Link>
       </div>
     </>

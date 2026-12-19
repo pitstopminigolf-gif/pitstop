@@ -1,12 +1,12 @@
-// Piezas de las páginas y del home (se renderizan en servidor).
+// Piezas de la landing (se renderizan en servidor).
 import Link from "next/link";
 import {
   BRAND,
   COMO_LLEGAR,
-  CTA_FINAL,
   HOME,
   LOGO_ICON,
   PRECIOS,
+  RESERVE_LINK,
   directionsUrl,
   type EVENTOS,
   type Fact,
@@ -40,7 +40,7 @@ export function SectionHead({ eyebrow, title, intro, id }: Heading & { id?: stri
   );
 }
 
-/** Banda de página: fondo, contenedor y, si trae título, su encabezado. */
+/** Sección de la landing: ancla, fondo, contenedor y, si trae título, su encabezado. */
 export function Section({
   tone,
   id,
@@ -56,25 +56,12 @@ export function Section({
 }) {
   const titleId = head && id ? `${id}-titulo` : undefined;
   return (
-    <section className={`section tone-${tone} ${className}`} aria-labelledby={titleId}>
+    <section id={id} className={`section tone-${tone} ${className}`} aria-labelledby={titleId}>
       <div className="container">
         {head && <SectionHead {...head} id={titleId} />}
         {children}
       </div>
     </section>
-  );
-}
-
-/** Encabezado de las páginas internas (lleva el h1). */
-export function PageHero({ eyebrow, title, intro, tone = "green", short }: Heading & { tone?: "green" | "black"; short?: boolean }) {
-  return (
-    <div className={`page-hero tone-${tone}${short ? " is-short" : ""}`}>
-      <div className="container">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="title-display">{title}</h1>
-        {intro && <p className="intro">{intro}</p>}
-      </div>
-    </div>
   );
 }
 
@@ -109,7 +96,7 @@ function PriceCard({ label, value, note }: Fact) {
 function PromoCard({ name, detail }: { name: string; detail: string }) {
   return (
     <li className="promo-card">
-      <h3>{name}</h3>
+      <h4>{name}</h4>
       <p>{detail}</p>
     </li>
   );
@@ -135,7 +122,7 @@ export function PromoList() {
   );
 }
 
-/** Paquete de evento: foto, título, texto y su botón (llega a /reservar con el tipo ya elegido). */
+/** Paquete de evento: foto, título, texto y su botón (lleva al formulario con el tipo ya elegido). */
 export function PackageCard({ name, detail, image, cta, href }: (typeof EVENTOS.kinds)[number]) {
   return (
     <li className="card package">
@@ -204,7 +191,7 @@ export function InfoStrip() {
             </LineIcon>
             <dt>{t.where}</dt>
             <dd>
-              {t.whereValue} <Link href="/como-llegar">Cómo llegar</Link>
+              {t.whereValue} <Link href="/#como-llegar">Cómo llegar</Link>
             </dd>
           </div>
         </dl>
@@ -220,8 +207,8 @@ export function Directions() {
       <div>
         <Facts items={COMO_LLEGAR.facts} label="Dirección y horarios" />
         <div className="actions">
-          <Link className="btn btn-primary" href="/reservar">
-            {CTA_FINAL.button}
+          <Link className="btn btn-primary" href={RESERVE_LINK.href}>
+            {RESERVE_LINK.label}
           </Link>
           <a className="btn btn-secondary" href={directionsUrl} target="_blank" rel="noopener noreferrer">
             {COMO_LLEGAR.mapsButton}
@@ -246,22 +233,5 @@ export function Directions() {
         )}
       </div>
     </div>
-  );
-}
-
-/** Franja roja de cierre con el CTA de reserva. */
-export function CtaBand() {
-  return (
-    <section className="section cta-band" aria-labelledby="cta-titulo">
-      <div className="container">
-        <h2 className="title-display" id="cta-titulo">
-          {CTA_FINAL.title}
-        </h2>
-        <p>{CTA_FINAL.text}</p>
-        <Link className="btn btn-cream" href="/reservar">
-          {CTA_FINAL.button}
-        </Link>
-      </div>
-    </section>
   );
 }

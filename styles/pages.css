@@ -1,4 +1,4 @@
-/* Páginas informativas: home, páginas internas y footer.
+/* Landing, aviso de privacidad y footer.
    Usa los tokens de styles/tokens.css; las medidas propias de las páginas van aquí arriba. */
 
 :root {
@@ -10,15 +10,12 @@
   --lh-hero: 0.95;
   --fs-lead: 17px;
   --fs-price: 44px;
-  --fs-badge: 11px;
-  --badge-pad: 1px 8px;
   --hero-h: calc(100svh - var(--nav-total));
   --hero-min: 560px;
   --hero-measure: 46ch;
   --hero-overlay: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.15));
-  --page-hero-h: 280px;
-  --page-hero-h-short: 200px;
   --form-w: 820px;
+  --legal-w: 68ch;
   --checker: 10px; /* alto de la franja a cuadros: dos hileras */
   --checker-hero: 96px;
   --line-dark: rgba(244, 242, 225, 0.18);
@@ -54,7 +51,7 @@
   padding-left: max(var(--container-pad), env(safe-area-inset-left));
   padding-right: max(var(--container-pad), env(safe-area-inset-right));
 }
-.page :is(h1, h2, h3, p, ul, dl, dd) {
+.page :is(h1, h2, h3, h4, p, ul, dl, dd) {
   margin: 0;
 }
 .page :is(ul.price-grid, ul.promos, ul.packages, ul.gallery, .footer ul) {
@@ -147,21 +144,6 @@
   line-height: var(--lh-small);
 }
 
-.more-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--hit);
-  margin-top: var(--space-5);
-  color: var(--link);
-  font-weight: var(--fw-bold);
-  text-underline-offset: var(--underline-offset);
-}
-.section-head + .more-link {
-  margin-top: calc(var(--space-4) * -1);
-}
-.more-link:hover {
-  text-decoration-thickness: var(--underline-w);
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -176,14 +158,6 @@
   background: var(--cream);
   color: var(--black);
 }
-.btn-cream {
-  background: var(--cream);
-  color: var(--red-700);
-}
-.btn-cream:hover {
-  background: var(--cream-200);
-}
-
 /* franja a cuadros negro y crema */
 .checkered {
   height: var(--checker);
@@ -350,9 +324,6 @@
   display: grid;
   gap: var(--grid-gap);
 }
-.price-grid + .promos {
-  margin-top: var(--grid-gap);
-}
 .promo-card {
   padding: var(--space-7) var(--space-6);
   border-radius: var(--radius-card);
@@ -360,7 +331,7 @@
   color: var(--cream);
   box-shadow: var(--shadow-sm);
 }
-.promo-card h3 {
+.promo-card h4 {
   margin-bottom: var(--space-2);
   font-family: var(--font-display);
   font-weight: var(--fw-regular);
@@ -536,32 +507,11 @@
   }
 }
 
-/* ---------- cierre rojo ---------- */
-.cta-band {
-  background: var(--red-600);
-  color: var(--cream);
-  text-align: center;
-  --title: var(--cream);
-  --focus-color: var(--cream);
-}
-.page .cta-band p {
-  margin: var(--space-3) 0 var(--space-6);
-}
-
-/* ---------- páginas internas ---------- */
-.page-hero {
-  display: flex;
-  align-items: center;
-  min-height: var(--page-hero-h);
-  padding: var(--space-7) 0;
-}
-.page-hero.is-short {
-  min-height: var(--page-hero-h-short);
-}
+/* ---------- texto corrido y aviso ---------- */
 .page .prose :is(p, ul) {
   margin-bottom: var(--space-3);
 }
-.page .prose h2 {
+.page .prose :is(h2, h3) {
   margin: var(--space-6) 0 var(--space-3);
   font-size: var(--fs-h2);
   line-height: var(--lh-h2);
@@ -572,7 +522,7 @@
   font-weight: var(--fw-medium);
 }
 .legal {
-  max-width: var(--measure);
+  max-width: var(--legal-w);
 }
 .legal ul {
   padding-left: var(--space-6);
@@ -580,12 +530,10 @@
 .legal li {
   margin-bottom: var(--space-1);
 }
-.form-section {
-  --section-pad: var(--space-8);
-}
-.form-section :is(.form, .form-done) {
+.form-section :is(.section-head, .form, .form-done) {
   max-width: var(--form-w);
-  margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 .form-done:focus {
   outline: none;
